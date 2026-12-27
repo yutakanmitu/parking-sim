@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- 検索避け（インデックス・キャッシュ防止） -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+
+  <!-- iOS / iPadOS / Android 全画面Webアプリ化タグ -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="駐車練習" />
+  <meta name="application-name" content="駐車練習" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <!-- 単一ファイル完結 Data URI アプリアイコン & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230b1120'/%3E%3Crect x='30' y='24' width='132' height='144' rx='16' fill='none' stroke='%2310b981' stroke-width='8' stroke-dasharray='16 10'/%3E%3Crect x='58' y='38' width='76' height='118' rx='18' fill='%23f1f5f9' stroke='%2338bdf8' stroke-width='5'/%3E%3Crect x='66' y='56' width='60' height='62' rx='8' fill='%231e293b'/%3E%3Crect x='66' y='40' width='60' height='8' rx='4' fill='%2338bdf8'/%3E%3Crect x='66' y='146' width='60' height='7' rx='3' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230b1120'/%3E%3Crect x='30' y='24' width='132' height='144' rx='16' fill='none' stroke='%2310b981' stroke-width='8' stroke-dasharray='16 10'/%3E%3Crect x='58' y='38' width='76' height='118' rx='18' fill='%23f1f5f9' stroke='%2338bdf8' stroke-width='5'/%3E%3Crect x='66' y='56' width='60' height='62' rx='8' fill='%231e293b'/%3E%3Crect x='66' y='40' width='60' height='8' rx='4' fill='%2338bdf8'/%3E%3Crect x='66' y='146' width='60' height='7' rx='3' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E6%96%B0%E5%9E%8B%E3%82%A8%E3%83%AB%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%20%E9%A7%90%E8%BB%8A%E6%84%9F%E8%A6%9A%E3%82%B7%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC%22%2C%22short_name%22%3A%22%E9%A7%90%E8%BB%8A%E7%B7%B4%E7%BF%92%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
+
+  <title>新型エルグランド 3Dミラー＆駐車感覚シミュレーター</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    select, option {
+      -webkit-user-select: auto;
+      user-select: auto;
+      touch-action: manipulation;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #080d18;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      touch-action: none;
+    }
+    button {
+      font-family: inherit;
+      outline: none;
+      touch-action: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      overflow: hidden;
+    }
+
+    /* 上部ヘッダー */
+    .top-header {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      background: linear-gradient(180deg, #111827 0%, #0b1120 100%);
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      z-index: 20;
+    }
+    .hdr-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .ctrl-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: #0c2744;
+      border: 1px solid rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      max-width: 300px;
+    }
+    .hdr-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .hdr-btn:active { transform: scale(0.95); }
+    .hdr-btn.indigo { background: #1e1b4b; border-color: #6366f1; color: #e0e7ff; }
+    .hdr-btn.emerald-on { background: #063729; border-color: #10b981; color: #6ee7b7; }
+    .hdr-btn.cyan-on { background: #082f49; border-color: #38bdf8; color: #7dd3fc; }
+    .hdr-btn.amber-on { background: #3b2106; border-color: #f59e0b; color: #fde68a; }
+    .hdr-btn.purple-on { background: #2e1065; border-color: #a855f7; color: #f3e8ff; }
+    .hdr-btn.danger { background: #2a121d; border-color: #f43f5e; color: #fda4af; }
+
+    /* メインコックピット：横画面・iPadは3カラム、左パネルは繊細なハンドル操作がしやすい幅を確保 */
+    .cockpit-grid {
+      flex: 1 1 0%;
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: clamp(192px, 23vw, 260px) minmax(0, 1fr) clamp(138px, 16vw, 198px);
+      gap: 6px;
+      padding: 6px;
+    }
+    .center-stage {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 57fr 43fr;
+      gap: 6px;
+    }
+    .center-stage.ratio-top {
+      grid-template-columns: 43fr 57fr;
+    }
+
+    /* スマホ縦画面対応レスポンシブ */
+    @media (max-width: 780px) and (orientation: portrait) {
+      .ctrl-select { max-width: 220px; font-size: 11px; }
+      .cockpit-grid {
+        grid-template-columns: 56fr 44fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding-bottom: 8px;
+      }
+      .center-stage, .center-stage.ratio-top {
+        grid-column: 1 / -1;
+        grid-row: 1 / 2;
+        grid-template-columns: 1fr;
+        grid-template-rows: 53fr 47fr;
+      }
+      .wheel-wrap { display: none !important; }
+    }
+
+    /* 低い横画面（iPhone横など）ではステアリングホイールを自動縮小し、スライダー＆直進ボタンを優先確保 */
+    @media (max-height: 440px) and (orientation: landscape) {
+      .top-header { padding: 3px 6px; gap: 3px; }
+      .ctrl-select, .hdr-btn { height: 26px; font-size: 10.5px; }
+      .cockpit-grid { padding: 4px; gap: 5px; }
+      .wheel-pad { max-height: 82px !important; }
+      .nudge-btn { height: 34px !important; }
+      .custom-slider-pad { height: 54px !important; }
+      .straight-btn { height: 56px !important; }
+    }
+
+    .side-panel {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Canvas絶対配置ラッパー */
+    .canvas-host {
+      position: relative;
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .canvas-host > canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 3Dミラーパネル */
+    .mirrors-col {
+      background: #0d1424;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .rear-unit {
+      flex: 1.05 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rear-bezel {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(145deg, #2b3546, #0b0f17);
+      border: 1.5px solid #3b475c;
+      border-radius: 14px 14px 20px 20px;
+      padding: 3px;
+    }
+    .rear-screen { border-radius: 11px 11px 17px 17px; background: #132038; }
+
+    .side-row {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .side-unit {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .side-bezel-l {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(145deg, #2b3546, #0b0f17);
+      border: 1.5px solid #3b475c;
+      border-radius: 26px 10px 11px 20px;
+      padding: 3px;
+    }
+    .side-screen-l { border-radius: 23px 8px 9px 17px; background: #132038; }
+    .side-bezel-r {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(145deg, #2b3546, #0b0f17);
+      border: 1.5px solid #3b475c;
+      border-radius: 10px 26px 20px 11px;
+      padding: 3px;
+    }
+    .side-screen-r { border-radius: 8px 23px 17px 9px; background: #132038; }
+
+    .m-tag {
+      position: absolute;
+      top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(9, 13, 24, 0.80);
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+    }
+    .cam-btn {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid #f59e0b;
+      color: #fcd34d;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .gap-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .c-lbl { color: #94a3b8; font-size: 10px; }
+    .c-ok { color: #38bdf8; }
+    .c-warn { color: #fbbf24; }
+    .c-danger { color: #fb7185; }
+    .c-good { color: #34d399; }
+
+    /* 2D俯瞰パネル */
+    .topview-col {
+      background: #090e1a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .coach-bar {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.28;
+    }
+    .coach-bar.good { background: #065f46; color: #ecfdf5; border-bottom-color: #34d399; }
+    .coach-bar.hit { background: #7f1d1d; color: #ffe4e6; border-bottom-color: #fb7185; }
+
+    .p-badge {
+      display: none;
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.94);
+      border: 1px solid #6ee7b7;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      z-index: 6;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+    .p-badge.show { display: inline-block; }
+
+    .side-dir-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 800;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .zoom-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 6;
+    }
+
+    .hit-toast {
+      display: none;
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(69, 10, 20, 0.96);
+      border: 1.5px solid #f43f5e;
+      border-radius: 10px;
+      padding: 6px 8px;
+      z-index: 10;
+    }
+    .hit-toast.show { display: block; }
+    .hit-actions { display: flex; gap: 5px; margin-top: 5px; }
+    .hit-act-btn {
+      flex: 1;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       左側ステアリング操作パネル（微調整コントロール大幅強化）
+       ========================================================================= */
+    .steer-box {
+      flex: 0 0 auto;
+      background: #080d18;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .wheel-wrap {
+      flex: 1 1 0%;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .wheel-pad {
+      height: 100%;
+      max-height: 104px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+
+    .precision-dock {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ±1.5° 微調整ボタン（タップで1.5°刻み、長押しでゆっくり連続微調整） */
+    .nudge-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .nudge-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+    .nudge-btn:active, .nudge-btn.holding {
+      transform: scale(0.96);
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* 大型・高精度カスタムステアリングスライダー（高さ58pxタッチ判定エリア） */
+    .custom-slider-pad {
+      position: relative;
+      width: 100%;
+      height: 58px;
+      border-radius: 12px;
+      background: #080e1c;
+      border: 1.5px solid #334155;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .custom-slider-pad.dragging {
+      border-color: #38bdf8;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(56, 189, 248, 0.28);
+    }
+    .slider-scale-labels {
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 800;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .slider-scale-labels .zero-lbl {
+      color: #34d399;
+      font-weight: 900;
+    }
+    .slider-rail-wrap {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+    .slider-rail {
+      position: relative;
+      width: 100%;
+      height: 20px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      overflow: hidden;
+    }
+    .slider-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+    .slider-tick {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 1.5px;
+      background: rgba(148, 163, 184, 0.38);
+      transform: translateX(-50%);
+    }
+    .slider-center-line {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      bottom: -3px;
+      width: 3px;
+      background: #34d399;
+      transform: translateX(-50%);
+      border-radius: 2px;
+      z-index: 2;
+    }
+    /* 幅44px×高さ36pxの大型グリップサム */
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 36px;
+      margin-top: 5px;
+      transform: translate(-50%, -50%);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .slider-thumb.at-zero {
+      background: linear-gradient(180deg, #6ee7b7 0%, #059669 100%);
+    }
+    .thumb-grip {
+      width: 2px;
+      height: 16px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 大型「タイヤを真っ直ぐに戻す」ボタン（高さ58px・状態連動発光） */
+    .straight-btn {
+      width: 100%;
+      height: 58px;
+      margin-bottom: 2px;
+      border-radius: 13px;
+      border: 2px solid #6ee7b7;
+      background: linear-gradient(180deg, #10b981 0%, #0d9488 55%, #047857 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.06s ease, filter 0.12s ease;
+    }
+    .straight-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.14);
+    }
+    .straight-btn.is-zero {
+      border-color: #334155;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #6ee7b7;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    .straight-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    /* 右側ドライブ操作パネル */
+    .shift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .gear-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .gear-btn.on-d {
+      background: linear-gradient(180deg, #0ea5e9, #1d4ed8);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+    .gear-btn.on-r {
+      background: linear-gradient(180deg, #f97316, #e11d48);
+      border-color: #fed7aa;
+      color: #ffffff;
+    }
+    .spd-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      background: #080d18;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid #1e293b;
+    }
+    .spd-btn {
+      height: 25px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .spd-btn.on { background: #1e293b; color: #38bdf8; }
+    .rewind-btn {
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: #1e293b;
+      color: #fcd34d;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .creep-pedal {
+      flex: 1 1 0%;
+      min-height: 60px;
+      width: 100%;
+      border-radius: 13px;
+      border: 2px solid #fdba74;
+      background: linear-gradient(180deg, #f97316, #be123c);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .creep-pedal.mode-d {
+      border-color: #bae6fd;
+      background: linear-gradient(180deg, #0ea5e9, #1e40af);
+    }
+    .creep-pedal.pressed {
+      transform: scale(0.96);
+      filter: brightness(1.14);
+    }
+
+    /* iPhone Safari用「ホーム画面に追加で全画面化」案内ミニモーダル */
+    .fs-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .fs-modal-backdrop.show {
+      display: flex;
+    }
+    .fs-modal-card {
+      max-width: 390px;
+      width: 100%;
+      background: linear-gradient(180deg, #162033, #0d1424);
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      color: #f1f5f9;
+    }
+    .fs-close-btn {
+      margin-top: 12px;
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #38bdf8;
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="hdr-group">
+      <select id="scenarioSelect" class="ctrl-select" aria-label="駐車パターン選択">
+        <option value="1R">1-右. 基本のバック駐車［向かって右］(広め枠)</option>
+        <option value="1L">1-左. 基本のバック駐車［向かって左］(広め枠)</option>
+        <option value="2R">2-右. 狭い両隣駐車［向かって右］(ミニバン＆SUV)</option>
+        <option value="2L">2-左. 狭い両隣駐車［向かって左］(ミニバン＆SUV)</option>
+        <option value="3R">3-右. 切り返し練習［向かって右］(狭い通路)</option>
+        <option value="3L">3-左. 切り返し練習［向かって左］(狭い通路)</option>
+        <option value="4R">4-右. 壁際・自宅車庫［向かって右］(右柱・左壁)</option>
+        <option value="4L">4-左. 壁際・自宅車庫［向かって左］(左柱・右壁)</option>
+        <option value="5">5. 縦列駐車（左寄せバック）</option>
+      </select>
+      <button id="vehicleBtn" class="hdr-btn indigo">新型エルグランド(5.0m)</button>
+      <button id="ratioBtn" class="hdr-btn">比率:ミラー大</button>
+    </div>
+    <div class="hdr-group">
+      <button id="rTiltBtn" class="hdr-btn emerald-on">R連動下向き:ON</button>
+      <button id="neighborsBtn" class="hdr-btn amber-on">周囲車:あり</button>
+      <button id="guideBtn" class="hdr-btn cyan-on">ガイド:ON</button>
+      <button id="fsBtn" class="hdr-btn purple-on">⛶ 全画面</button>
+      <button id="resetBtn" class="hdr-btn danger">↺ 最初へ</button>
+    </div>
+  </header>
+
+  <main class="cockpit-grid">
+    <!-- 左：繊細なステアリング操作パネル（微調整ボタン＋大型カスタムスライダー＋大型直進ボタン） -->
+    <section class="side-panel">
+      <div class="steer-box">
+        <div>
+          <div style="font-size:9px;color:#94a3b8;">ハンドル角 / 前輪切れ角</div>
+          <div id="steerTxt" style="font-size:11px;font-weight:900;color:#34d399;">直進 0.0回転 (0.0°)</div>
+        </div>
+        <svg width="34" height="22" viewBox="0 0 36 26">
+          <line x1="7" y1="13" x2="29" y2="13" stroke="#475569" stroke-width="2" />
+          <g id="mwL" transform="translate(8,13)"><rect x="-3" y="-8" width="6" height="16" rx="2" fill="#38bdf8" /></g>
+          <g id="mwR" transform="translate(28,13)"><rect x="-3" y="-8" width="6" height="16" rx="2" fill="#38bdf8" /></g>
+        </svg>
+      </div>
+
+      <div class="wheel-wrap">
+        <div id="wheelPad" class="wheel-pad" title="ドラッグでハンドル回転">
+          <svg id="wheelSvg" viewBox="0 0 200 200" style="width:100%;height:100%;">
+            <circle cx="100" cy="100" r="81" fill="none" stroke="#334155" stroke-width="21" />
+            <circle cx="100" cy="100" r="81" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.4" />
+            <path d="M 24 92 L 72 92 L 78 78 L 122 78 L 128 92 L 176 92 L 174 114 L 124 110 L 114 176 L 86 176 L 76 110 L 26 114 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+            <circle cx="100" cy="102" r="27" fill="#0b1120" stroke="#475569" stroke-width="2" />
+            <text x="100" y="106" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">ELGRAND</text>
+            <rect x="93" y="5" width="14" height="20" rx="4" fill="#f97316" stroke="#ffffff" stroke-width="1.5" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="precision-dock">
+        <!-- 微調整ボタン（タップで1.5°刻み、長押しでゆっくり連続変化） -->
+        <div class="nudge-row">
+          <button id="nudgeLeftBtn" type="button" class="nudge-btn">◀ 少し左 (-1.5°)</button>
+          <button id="nudgeRightBtn" type="button" class="nudge-btn">少し右 (+1.5°) ▶</button>
+        </div>
+
+        <!-- 大型・高精度カスタムスライダー（高さ58px・0.5°刻み分解能・センターデテント付き） -->
+        <div id="customSliderPad" class="custom-slider-pad" role="slider" aria-label="ステアリング角度スライダー" aria-valuemin="-36" aria-valuemax="36" aria-valuenow="0">
+          <div class="slider-scale-labels">
+            <span>左最大</span>
+            <span>左18°</span>
+            <span class="zero-lbl">0°</span>
+            <span>右18°</span>
+            <span>右最大</span>
+          </div>
+          <div id="sliderRailWrap" class="slider-rail-wrap">
+            <div class="slider-rail">
+              <div id="sliderFill" class="slider-fill"></div>
+              <div class="slider-tick" style="left: 0%;"></div>
+              <div class="slider-tick" style="left: 25%;"></div>
+              <div class="slider-tick" style="left: 75%;"></div>
+              <div class="slider-tick" style="left: 100%;"></div>
+            </div>
+            <div class="slider-center-line"></div>
+          </div>
+          <div id="sliderThumb" class="slider-thumb at-zero">
+            <span class="thumb-grip"></span>
+            <span class="thumb-grip"></span>
+            <span class="thumb-grip"></span>
+          </div>
+        </div>
+
+        <!-- 大型「タイヤを真っ直ぐに戻す」ボタン（pointerdown即時0°リセット） -->
+        <button id="straightBtn" type="button" class="straight-btn is-zero">
+          <span id="straightMainTxt">✓ タイヤ直進中 (0°)</span>
+          <span id="straightSubTxt" class="straight-sub">現在タイヤは真っ直ぐです</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 中央：3Dミラー3画面 ＆ 2D俯瞰マップ -->
+    <div id="centerStage" class="center-stage">
+      <section class="mirrors-col">
+        <div class="rear-unit">
+          <div class="rear-bezel">
+            <div id="rearHost" class="canvas-host rear-screen">
+              <canvas id="rearCanvas"></canvas>
+              <div class="m-tag" style="left:7px;">
+                <span id="rearDot" style="width:7px;height:7px;border-radius:50%;background:#38bdf8;"></span>
+                <span id="rearTitle">バックミラー（ルームミラー実景）</span>
+              </div>
+              <button id="camBtn" class="cam-btn">📷 カメラ切替</button>
+            </div>
+          </div>
+          <div class="gap-bar">
+            <span class="c-lbl">後方距離:</span>
+            <span id="rearGap" class="c-ok">後方クリア</span>
+          </div>
+        </div>
+
+        <div class="side-row">
+          <div class="side-unit">
+            <div class="side-bezel-l">
+              <div id="leftHost" class="canvas-host side-screen-l">
+                <canvas id="leftCanvas"></canvas>
+                <div class="m-tag" style="left:9px;">左サイドミラー</div>
+              </div>
+            </div>
+            <div class="gap-bar">
+              <span class="c-lbl">左間隔:</span>
+              <span id="leftGap" class="c-ok">--cm</span>
+            </div>
+          </div>
+
+          <div class="side-unit">
+            <div class="side-bezel-r">
+              <div id="rightHost" class="canvas-host side-screen-r">
+                <canvas id="rightCanvas"></canvas>
+                <div class="m-tag" style="right:9px;">右サイドミラー</div>
+              </div>
+            </div>
+            <div class="gap-bar">
+              <span class="c-lbl">右間隔:</span>
+              <span id="rightGap" class="c-ok">--cm</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="topview-col">
+        <div id="coachBar" class="coach-bar">💡 ミラーの隣車・柱の見え方と俯瞰の白線を見比べて駐車しよう！</div>
+        <div id="topHost" class="canvas-host">
+          <canvas id="topCanvas"></canvas>
+          <div id="pBadge" class="p-badge">✨ 平行！タイヤを真っ直ぐに戻すタイミング</div>
+          <div id="sideDirBadge" class="side-dir-badge">進行方向の右側へ駐車</div>
+          <button id="zoomBtn" class="zoom-btn">🔍 標準</button>
+
+          <div id="hitToast" class="hit-toast">
+            <div id="hitTitle" style="font-size:11px;font-weight:800;color:#fecdd3;">⚠️ 接触しました（一時停止）</div>
+            <div id="hitDesc" style="font-size:10px;color:#fda4af;margin-top:2px;">3秒戻すか逆シフトで切り返せます。</div>
+            <div class="hit-actions">
+              <button id="hitRewindBtn" class="hit-act-btn" style="background:#f59e0b;color:#0f172a;">⏪ 3秒戻す</button>
+              <button id="hitFlipBtn" class="hit-act-btn" style="background:#0284c7;color:#ffffff;">逆シフトへ切替</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右：シフト（長押し走行にも対応）＆クリープペダル -->
+    <section class="side-panel">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;">
+          <span style="color:#94a3b8;font-weight:700;">シフト(長押しも可)</span>
+          <span id="gearTxt" style="color:#38bdf8;font-weight:800;">現在: D (前進)</span>
+        </div>
+        <div class="shift-grid">
+          <button id="btnD" class="gear-btn on-d">
+            <span style="font-size:13.5px;">D</span>
+            <span style="font-size:9.5px;">前進</span>
+          </button>
+          <button id="btnR" class="gear-btn">
+            <span style="font-size:13.5px;">R</span>
+            <span style="font-size:9.5px;">バック</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div class="spd-row">
+          <button id="spdSlow" class="spd-btn on">🐢 超低速</button>
+          <button id="spdNorm" class="spd-btn">🚗 通常</button>
+        </div>
+        <button id="rewindBtn" class="rewind-btn">⏪ 3秒戻す</button>
+      </div>
+
+      <button id="creepPedal" class="creep-pedal mode-d">
+        <span id="pedalMain" style="font-size:12px;font-weight:900;pointer-events:none;">▲ 押している間 前進</span>
+        <span style="font-size:9px;opacity:0.9;margin-top:2px;pointer-events:none;">離すと即停止 (Space)</span>
+      </button>
+    </section>
+  </main>
+</div>
+
+<!-- iPhone Safari用 全画面化（ホーム画面に追加）案内モーダル -->
+<div id="fsModal" class="fs-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="fs-modal-card">
+    <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:8px;">📱 全画面アプリとして使う方法</div>
+    <div style="font-size:12px;line-height:1.6;color:#e2e8f0;">
+      iPhoneのSafariでは、ブラウザの<strong>共有ボタン［四角に↑］</strong>をタップし、メニューから<strong>「ホーム画面に追加」</strong>を選んでください。<br />
+      ホーム画面に追加された<strong>「駐車練習」アイコン</strong>から開くと、上下のURLバーが消えて画面いっぱいで快適に操作できます！
+    </div>
+    <button id="fsModalCloseBtn" type="button" class="fs-close-btn">閉じる</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEG = Math.PI / 180;
+  const MAX_WHEEL_TURN_DEG = 540; // ロック・トゥ・ロック片側1.5回転 (540°)
+
+  // 2026年新型エルグランド想定実寸スペック（最大前輪切れ角36°）＆比較用コンパクトカー
+  const VEHICLES = {
+    elgrand: {
+      label: '新型エルグランド(5.0m)',
+      L: 4.995, W: 1.895, H: 1.930, WB: 3.000,
+      rOH: 1.045, fOH: 0.950, maxTireDeg: 36.0,
+      roomPos: { fx: 0.92, ry: 0.0, z: 1.54 },
+      mirrorFx: 2.05, mirrorRy: 0.98, mirrorZ: 1.24,
+      cTop: '#f1f5f9', cSide: '#cbd5e1', cLow: '#94a3b8'
+    },
+    compact: {
+      label: 'コンパクト(4.0m)',
+      L: 3.990, W: 1.695, H: 1.520, WB: 2.550,
+      rOH: 0.680, fOH: 0.760, maxTireDeg: 38.0,
+      roomPos: { fx: 0.75, ry: 0.0, z: 1.26 },
+      mirrorFx: 1.75, mirrorRy: 0.89, mirrorZ: 1.02,
+      cTop: '#e0f2fe', cSide: '#7dd3fc', cLow: '#38bdf8'
+    }
+  };
+
+  // 周囲の立体駐車車両プリセット
+  const CAR_PRESETS = {
+    whiteMini: { L: 4.92, W: 1.87, H: 1.91, z1: 1.08, cTop: '#f8fafc', cSide: '#cbd5e1', cDark: '#475569' },
+    blackMini: { L: 4.94, W: 1.88, H: 1.92, z1: 1.08, cTop: '#475569', cSide: '#1e293b', cDark: '#0f172a' },
+    silverSuv: { L: 4.64, W: 1.85, H: 1.70, z1: 0.98, cTop: '#e2e8f0', cSide: '#94a3b8', cDark: '#475569' },
+    blueSedan: { L: 4.58, W: 1.79, H: 1.46, z1: 0.86, cTop: '#60a5fa', cSide: '#2563eb', cDark: '#1e3a8a' },
+    redComp:   { L: 4.05, W: 1.71, H: 1.50, z1: 0.88, cTop: '#fb7185', cSide: '#e11d48', cDark: '#881337' }
+  };
+
+  // 全9シナリオのガイド＆路面アプローチ矢印情報
+  const SCENARIO_META = {
+    '1R': {
+      dirBadge: '進行方向の右側へ駐車（右バック）',
+      tip: '💡［向かって右］枠の少し先へ左斜めに頭を振り、Rに入れて右サイドミラーで角を見ながらバック！',
+      arrow: 'right'
+    },
+    '1L': {
+      dirBadge: '進行方向の左側へ駐車（左バック）',
+      tip: '💡［向かって左］枠の少し先へ右斜めに頭を振り、Rに入れて左サイドミラーで角を見ながらバック！',
+      arrow: 'left'
+    },
+    '2R': {
+      dirBadge: '進行方向の右側へ駐車（狭い枠）',
+      tip: '💡［向かって右・狭枠］右ミラーでSUVの角をかわしたら、左ミラーでミニバンとの間隔も必ず確認！',
+      arrow: 'right'
+    },
+    '2L': {
+      dirBadge: '進行方向の左側へ駐車（狭い枠）',
+      tip: '💡［向かって左・狭枠］左ミラーでSUVの角をかわしたら、右ミラーでミニバンとの間隔も必ず確認！',
+      arrow: 'left'
+    },
+    '3R': {
+      dirBadge: '進行方向の右側へ駐車（狭い通路）',
+      tip: '💡［向かって右・切り返し］通路が狭く一度で入らないときは、無理せずDで前に出て角度を直そう！',
+      arrow: 'right'
+    },
+    '3L': {
+      dirBadge: '進行方向の左側へ駐車（狭い通路）',
+      tip: '💡［向かって左・切り返し］通路が狭く一度で入らないときは、無理せずDで前に出て角度を直そう！',
+      arrow: 'left'
+    },
+    '4R': {
+      dirBadge: '進行方向の右側車庫（右柱・左壁）',
+      tip: '💡［向かって右・自宅車庫］前に出て頭を振り、右ミラーで黄黒の柱をかわしつつ左壁との距離に注意！',
+      arrow: 'right'
+    },
+    '4L': {
+      dirBadge: '進行方向の左側車庫（左柱・右壁）',
+      tip: '💡［向かって左・自宅車庫］前に出て頭を振り、左ミラーで黄黒の柱をかわしつつ右壁との距離に注意！',
+      arrow: 'left'
+    },
+    '5': {
+      dirBadge: '道路左側の枠へ縦列駐車',
+      tip: '💡［縦列駐車］まず前進して前のSUVの横に並び、Rで左へ切って45°になったら右へ切り返して収めよう！',
+      arrow: 'parallel'
+    }
+  };
+
+  const state = {
+    scenario: '1R',
+    vehKey: 'elgrand',
+    ratioTop: false,
+    rearCamMode: false,
+    autoRTilt: true,
+    showNeighbors: true,
+    guidesOn: true,
+    gear: 'D',
+    slowMode: true,
+    zoomIdx: 0,
+    sidePitch: -0.11,
+
+    holdPedal: false,
+    holdGearBtn: false,
+    holdSpace: false,
+    keyL: false,
+    keyR: false,
+
+    // 微調整ボタン長押し制御（負: 左 / 正: 右）
+    nudgeDir: 0,
+    nudgeHoldElapsed: 0,
+
+    // tireDeg: 負=左切れ角, 正=右切れ角（0.5°分解能対応）
+    car: { rx: -5.80, ry: 2.55, theta: 0, tireDeg: 0 },
+    spot: { cx: 0, cy: -2.75, w: 2.75, l: 5.50, targetTheta: 90 * DEG, parallelMode: false },
+    parkedCars: [],
+    solids: [],
+    wheelStops: [],
+    stripes: [],
+    trail: [],
+    trailDist: 0,
+    history: [],
+    histTimer: 0,
+
+    hitInfo: null,
+    onStopper: false,
+    isParallel: false,
+    isSuccess: false
+  };
+
+  const veh = () => VEHICLES[state.vehKey];
+  const normAngle = (a) => {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  };
+
+  // 前輪切れ角(tireDeg: 左が負, 右が正) -> 運動学ステア角(rad: 左旋回が正)
+  function getSteerRad(tireDeg = state.car.tireDeg) {
+    return -tireDeg * DEG;
+  }
+  // 前輪切れ角 -> ステアリングホイール回転角(-540°〜+540°)
+  function getWheelDeg(tireDeg = state.car.tireDeg) {
+    return (tireDeg / veh().maxTireDeg) * MAX_WHEEL_TURN_DEG;
+  }
+
+  // 車体中心の目標初期座標(cx, cy)から後輪軸座標(rx, ry)に変換して配置
+  function setInitialCarByCenter(cx, cy, theta) {
+    const v = veh();
+    const centerOffset = (v.WB + v.fOH - v.rOH) * 0.5;
+    state.car = {
+      rx: cx - centerOffset * Math.cos(theta),
+      ry: cy - centerOffset * Math.sin(theta),
+      theta,
+      tireDeg: 0
+    };
+  }
+
+  // ローカル座標(fx:前進+, ry:車体右+, z:上+) -> ワールド3D座標
+  function localToWorld(cx, cy, th, fx, ry, z) {
+    const c = Math.cos(th), s = Math.sin(th);
+    return { x: cx + fx * c + ry * s, y: cy + fx * s - ry * c, z };
+  }
+
+  function makeFace(pts, color, stroke = null, cull = true) {
+    const ux = pts[1].x - pts[0].x, uy = pts[1].y - pts[0].y, uz = pts[1].z - pts[0].z;
+    const vx = pts[2].x - pts[0].x, vy = pts[2].y - pts[0].y, vz = pts[2].z - pts[0].z;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    let mx = 0, my = 0, mz = 0;
+    for (const p of pts) { mx += p.x; my += p.y; mz += p.z; }
+    const n = pts.length;
+    return { pts, nx: nx / nl, ny: ny / nl, nz: nz / nl, cx: mx / n, cy: my / n, cz: mz / n, color, stroke, cull };
+  }
+
+  function boxFaces(ox, oy, th, x0, x1, y0, y1, z0, z1, col, stroke = '#1e293b') {
+    const P = (fx, ry, z) => localToWorld(ox, oy, th, fx, ry, z);
+    return [
+      makeFace([P(x0,y0,z1), P(x0,y1,z1), P(x1,y1,z1), P(x1,y0,z1)], col.top, stroke),
+      makeFace([P(x1,y0,z0), P(x1,y0,z1), P(x1,y1,z1), P(x1,y1,z0)], col.front, stroke),
+      makeFace([P(x0,y1,z0), P(x0,y1,z1), P(x0,y0,z1), P(x0,y0,z0)], col.rear || col.front, stroke),
+      makeFace([P(x1,y1,z0), P(x1,y1,z1), P(x0,y1,z1), P(x0,y1,z0)], col.side, stroke),
+      makeFace([P(x0,y0,z0), P(x0,y0,z1), P(x1,y0,z1), P(x1,y0,z0)], col.side, stroke)
+    ];
+  }
+
+  function createParkedCar(cx, cy, th, key, label) {
+    const st = CAR_PRESETS[key] || CAR_PRESETS.whiteMini;
+    const hl = st.L * 0.5, hw = st.W * 0.5, z0 = 0.22, z1 = st.z1, z2 = st.H;
+    const P = (fx, ry, z) => localToWorld(cx, cy, th, fx, ry, z);
+    const faces = boxFaces(cx, cy, th, -hl, hl, -hw, hw, z0, z1, {
+      top: st.cTop, front: st.cSide, rear: st.cSide, side: st.cSide
+    }, st.cDark);
+
+    const cf = hl * 0.44, cr = -hl * 0.76, gw = hw * 0.82;
+    faces.push(
+      makeFace([P(cr,-gw,z2), P(cr,gw,z2), P(cf,gw,z2), P(cf,-gw,z2)], st.cTop, st.cDark),
+      makeFace([P(hl*0.64,-hw*0.92,z1), P(cf,-gw,z2), P(cf,gw,z2), P(hl*0.64,hw*0.92,z1)], '#17253b', '#475569'),
+      makeFace([P(-hl*0.94,hw*0.92,z1), P(cr,gw,z2), P(cr,-gw,z2), P(-hl*0.94,-hw*0.92,z1)], '#131f33', '#475569'),
+      makeFace([P(hl*0.64,hw,z1), P(cf,gw,z2), P(cr,gw,z2), P(-hl*0.94,hw,z1)], '#1e293b', st.cTop),
+      makeFace([P(-hl*0.94,-hw,z1), P(cr,-gw,z2), P(cf,-gw,z2), P(hl*0.64,-hw,z1)], '#1e293b', st.cTop)
+    );
+
+    const fx = hl + 0.015, rx = -hl - 0.015;
+    faces.push(
+      makeFace([P(fx,-hw*0.46,z0+0.12), P(fx,-hw*0.46,z1-0.14), P(fx,hw*0.46,z1-0.14), P(fx,hw*0.46,z0+0.12)], '#0f172a', '#334155', false),
+      makeFace([P(fx,-hw*0.90,z1-0.22), P(fx,-hw*0.90,z1-0.06), P(fx,-hw*0.50,z1-0.06), P(fx,-hw*0.50,z1-0.22)], '#e0f2fe', '#38bdf8', false),
+      makeFace([P(fx,hw*0.50,z1-0.22), P(fx,hw*0.50,z1-0.06), P(fx,hw*0.90,z1-0.06), P(fx,hw*0.90,z1-0.22)], '#e0f2fe', '#38bdf8', false),
+      makeFace([P(fx+0.006,-0.17,z0+0.14), P(fx+0.006,-0.17,z0+0.31), P(fx+0.006,0.17,z0+0.31), P(fx+0.006,0.17,z0+0.14)], '#f8fafc', '#64748b', false),
+      makeFace([P(rx,-hw*0.92,z1-0.22), P(rx,-hw*0.92,z1-0.06), P(rx,-hw*0.44,z1-0.06), P(rx,-hw*0.44,z1-0.22)], '#ef4444', '#991b1b', false),
+      makeFace([P(rx,hw*0.44,z1-0.22), P(rx,hw*0.44,z1-0.06), P(rx,hw*0.92,z1-0.06), P(rx,hw*0.92,z1-0.22)], '#ef4444', '#991b1b', false),
+      makeFace([P(rx-0.006,-0.17,z0+0.18), P(rx-0.006,-0.17,z0+0.35), P(rx-0.006,0.17,z0+0.35), P(rx-0.006,0.17,z0+0.18)], '#f8fafc', '#64748b', false)
+    );
+
+    const r = 0.34;
+    for (const wx of [st.L * 0.31, -st.L * 0.31]) {
+      for (const sgn of [-1, 1]) {
+        const wy = sgn * (hw + 0.015), wy2 = sgn * (hw + 0.025);
+        const tPts = [], hPts = [];
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          tPts.push(P(wx + r * Math.cos(a), wy, r + r * Math.sin(a)));
+          hPts.push(P(wx + r * 0.56 * Math.cos(a), wy2, r + r * 0.56 * Math.sin(a)));
+        }
+        faces.push(makeFace(tPts, '#0f172a', null, false), makeFace(hPts, '#cbd5e1', null, false));
+      }
+    }
+
+    const shadow = [P(-hl-0.08,-hw-0.08,0), P(-hl-0.08,hw+0.08,0), P(hl+0.08,hw+0.08,0), P(hl+0.08,-hw-0.08,0)];
+    return { x: cx, y: cy, zMid: z2 * 0.5, w: st.L, h: st.W, th, st, label, faces, shadow };
+  }
+
+  function addWall(cx, cy, len, thick, height, th, label, isPillar = false) {
+    const segs = Math.max(1, Math.ceil(len / 1.3));
+    const chunks = [];
+    for (let i = 0; i < segs; i++) {
+      const x0 = -len * 0.5 + (len * i) / segs;
+      const x1 = -len * 0.5 + (len * (i + 1)) / segs;
+      const wc = localToWorld(cx, cy, th, (x0 + x1) * 0.5, 0, height * 0.5);
+      const faces = boxFaces(cx, cy, th, x0, x1, -thick * 0.5, thick * 0.5, 0, height, {
+        top: '#94a3b8', front: '#64748b', side: '#475569'
+      }, '#334155');
+
+      if (isPillar) {
+        const hw = len * 0.5 + 0.008, hh = thick * 0.5 + 0.008;
+        const P = (fx, ry, z) => localToWorld(cx, cy, th, fx, ry, z);
+        for (let b = 0; b < 6; b++) {
+          const bz0 = 0.18 + b * 0.22, bz1 = bz0 + 0.22;
+          const col = b % 2 === 0 ? '#facc15' : '#111827';
+          faces.push(
+            makeFace([P(-hw,-hh,bz0), P(-hw,-hh,bz1), P(-hw,hh,bz1), P(-hw,hh,bz0)], col, null, false),
+            makeFace([P(hw,-hh,bz0), P(hw,-hh,bz1), P(hw,hh,bz1), P(hw,hh,bz0)], col, null, false),
+            makeFace([P(-hw,-hh,bz0), P(-hw,-hh,bz1), P(hw,-hh,bz1), P(hw,-hh,bz0)], col, null, false),
+            makeFace([P(-hw,hh,bz0), P(-hw,hh,bz1), P(hw,hh,bz1), P(hw,hh,bz0)], col, null, false)
+          );
+        }
+      }
+      chunks.push({ x: wc.x, y: wc.y, zMid: height * 0.5, faces });
+    }
+    state.solids.push({ x: cx, y: cy, w: len, h: thick, th, label, isPillar, chunks });
+  }
+
+  function addWheelStop(cx, cy, th = 90 * DEG) {
+    const faces = boxFaces(cx, cy, th, -0.09, 0.09, -0.30, 0.30, 0, 0.11, {
+      top: '#facc15', front: '#ca8a04', side: '#a16207'
+    }, '#422006');
+    state.wheelStops.push({ x: cx, y: cy, zMid: 0.055, th, faces });
+  }
+
+  function addStripe(x1, y1, x2, y2, w = 0.13, color = '#f1f5f9') {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 0.02) return;
+    const nx = (-dy / len) * w * 0.5, ny = (dx / len) * w * 0.5;
+    const steps = Math.max(1, Math.ceil(len / 1.1));
+    for (let i = 0; i < steps; i++) {
+      const t0 = i / steps, t1 = (i + 1) / steps;
+      const ax = x1 + dx * t0, ay = y1 + dy * t0, bx = x1 + dx * t1, by = y1 + dy * t1;
+      state.stripes.push({
+        pts: [{ x: ax - nx, y: ay - ny, z: 0 }, { x: bx - nx, y: by - ny, z: 0 }, { x: bx + nx, y: by + ny, z: 0 }, { x: ax + nx, y: ay + ny, z: 0 }],
+        color
+      });
+    }
+  }
+
+  // ============================================================================
+  // 全9シナリオ構築（1〜4の「向かって右」「向かって左」完全網羅 ＋ 5.縦列駐車）
+  // ============================================================================
+  function initScenario() {
+    state.parkedCars = [];
+    state.solids = [];
+    state.wheelStops = [];
+    state.stripes = [];
+    state.trail = [];
+    state.history = [];
+    state.hitInfo = null;
+    state.onStopper = false;
+    state.isParallel = false;
+    state.isSuccess = false;
+    document.getElementById('hitToast').classList.remove('show');
+
+    const sc = state.scenario;
+    const meta = SCENARIO_META[sc] || SCENARIO_META['1R'];
+    document.getElementById('sideDirBadge').textContent = meta.dirBadge;
+
+    if (sc === '1R' || sc === '1L' || sc === '2R' || sc === '2L' || sc === '3R' || sc === '3L') {
+      const isRight = sc.endsWith('R');
+      const num = sc.charAt(0);
+      const bw = num === '1' ? 2.75 : num === '2' ? 2.45 : 2.50;
+      const topWallY = num === '1' ? 6.50 : num === '2' ? 6.00 : 5.25;
+      const rearRowY = num === '2' ? -8.35 : -8.40;
+
+      state.spot = { cx: 0, cy: -2.75, w: bw, l: 5.50, targetTheta: 90 * DEG, parallelMode: false };
+
+      for (let i = -3; i <= 3; i++) {
+        const lx = i * bw - bw * 0.5, rx = i * bw + bw * 0.5;
+        const c = i === 0 ? '#ffffff' : '#cbd5e1';
+        addStripe(lx, 0, lx, -5.50, 0.13, c);
+        if (i === 0 || i === 3) addStripe(rx, 0, rx, -5.50, 0.13, c);
+        addStripe(lx, -5.50, lx, -11.00, 0.11, '#94a3b8');
+        addStripe(lx, -5.50, rx, -5.50, 0.13, '#cbd5e1');
+        if (Math.abs(i) <= 2) {
+          addWheelStop(i * bw - 0.55, -4.50);
+          addWheelStop(i * bw + 0.55, -4.50);
+        }
+      }
+      addWall(0, -11.60, 23.0, 0.30, 1.15, 0, '後方フェンス');
+      addWall(0, topWallY, 23.0, 0.30, 1.10, 0, '対向壁');
+
+      if (state.showNeighbors) {
+        if (num === '1') {
+          const cL = isRight ? 'silverSuv' : 'blueSedan';
+          const cR = isRight ? 'blueSedan' : 'silverSuv';
+          const oL = isRight ? 'redComp' : 'whiteMini';
+          const oR = isRight ? 'whiteMini' : 'redComp';
+          state.parkedCars.push(
+            createParkedCar(-bw, -2.85, 90 * DEG, cL, '左隣の車'),
+            createParkedCar( bw, -2.85, 90 * DEG, cR, '右隣の車'),
+            createParkedCar(-bw * 2, -2.85, 90 * DEG, oL, '左奥の車'),
+            createParkedCar( bw * 2, -2.85, 90 * DEG, oR, '右奥の車'),
+            createParkedCar(0, rearRowY, 90 * DEG, 'blackMini', '真後ろのミニバン'),
+            createParkedCar(-bw, rearRowY, 90 * DEG, isRight ? 'whiteMini' : 'blueSedan', '左後ろの車'),
+            createParkedCar( bw, rearRowY, 90 * DEG, isRight ? 'blueSedan' : 'whiteMini', '右後ろの車')
+          );
+        } else if (num === '2') {
+          const cL = isRight ? 'whiteMini' : 'silverSuv';
+          const cR = isRight ? 'silverSuv' : 'whiteMini';
+          const lName = isRight ? '左隣ミニバン' : '左隣SUV';
+          const rName = isRight ? '右隣SUV' : '右隣ミニバン';
+          state.parkedCars.push(
+            createParkedCar(-bw, -2.85, 90 * DEG, cL, lName),
+            createParkedCar( bw, -2.85, 90 * DEG, cR, rName),
+            createParkedCar(-bw * 2, -2.85, 90 * DEG, isRight ? 'blueSedan' : 'redComp', '左外側の車'),
+            createParkedCar( bw * 2, -2.85, 90 * DEG, isRight ? 'redComp' : 'blueSedan', '右外側の車'),
+            createParkedCar(0, rearRowY, 90 * DEG, 'blackMini', '真後ろのミニバン'),
+            createParkedCar(-bw, rearRowY, 90 * DEG, isRight ? 'silverSuv' : 'whiteMini', '左後ろの車'),
+            createParkedCar( bw, rearRowY, 90 * DEG, isRight ? 'whiteMini' : 'silverSuv', '右後ろの車')
+          );
+        } else {
+          const cL = isRight ? 'whiteMini' : 'silverSuv';
+          const cR = isRight ? 'silverSuv' : 'whiteMini';
+          state.parkedCars.push(
+            createParkedCar(-bw, -2.85, 90 * DEG, cL, '左隣の車'),
+            createParkedCar( bw, -2.85, 90 * DEG, cR, '右隣の車'),
+            createParkedCar(-bw * 2, -2.85, 90 * DEG, isRight ? 'redComp' : 'blueSedan', '左外側の車'),
+            createParkedCar( bw * 2, -2.85, 90 * DEG, isRight ? 'blueSedan' : 'redComp', '右外側の車'),
+            createParkedCar(0, rearRowY, 90 * DEG, 'blackMini', '真後ろのミニバン'),
+            createParkedCar(-bw, rearRowY, 90 * DEG, isRight ? 'whiteMini' : 'blueSedan', '左後ろの車'),
+            createParkedCar( bw, rearRowY, 90 * DEG, isRight ? 'blueSedan' : 'whiteMini', '右後ろの車')
+          );
+        }
+      }
+
+      const startAbsX = num === '1' ? 4.30 : num === '2' ? 4.20 : 4.25;
+      const startY    = num === '1' ? 2.55 : num === '2' ? 2.35 : 1.95;
+      setInitialCarByCenter(isRight ? -startAbsX : startAbsX, startY, isRight ? 0 : Math.PI);
+      setGear('D');
+
+    } else if (sc === '4R' || sc === '4L') {
+      const isRight = sc === '4R';
+      const sgn = isRight ? 1 : -1;
+
+      state.spot = { cx: 0, cy: -2.75, w: 2.75, l: 5.50, targetTheta: 90 * DEG, parallelMode: false };
+
+      addStripe(-1.375, 0, -1.375, -5.50, 0.13, '#ffffff');
+      addStripe( 1.375, 0,  1.375, -5.50, 0.13, '#ffffff');
+      addStripe(-1.375, -5.50, 1.375, -5.50, 0.13, '#cbd5e1');
+      addStripe(sgn * 3.00, 0, sgn * 3.00, -5.50, 0.12, '#94a3b8');
+      addStripe(sgn * 5.80, 0, sgn * 5.80, -5.50, 0.12, '#94a3b8');
+      addStripe(-10.5, 0, 10.5, 0, 0.11, '#64748b');
+
+      addWheelStop(-0.55, -4.50);
+      addWheelStop( 0.55, -4.50);
+
+      addWall(sgn * 0.40, -5.65, 4.40, 0.30, 2.25, 0, '車庫奥の壁');
+      addWall(-sgn * 1.58, -3.00, 5.30, 0.30, 2.25, 90 * DEG, isRight ? '左側の壁' : '右側の壁');
+      addWall( sgn * 1.68, -0.55, 0.44, 0.44, 2.35, 0, isRight ? '右入口の柱' : '左入口の柱', true);
+      addWall(0, 6.10, 23.0, 0.28, 1.20, 0, '前面道路の対向壁');
+
+      if (state.showNeighbors) {
+        state.parkedCars.push(
+          createParkedCar(sgn * 4.40, -2.85, 90 * DEG, 'blueSedan', isRight ? '右隣宅の車' : '左隣宅の車')
+        );
+      }
+
+      // 柱・壁から1.8m以上離れた前面道路手前の安全な位置でスタート
+      setInitialCarByCenter(isRight ? -4.40 : 4.40, 2.45, isRight ? 0 : Math.PI);
+      setGear('D');
+
+    } else {
+      // 5. 縦列駐車（左寄せバック）
+      state.spot = { cx: 0, cy: -1.18, w: 6.60, l: 2.25, targetTheta: Math.PI, parallelMode: true };
+
+      addStripe(-3.30, -0.05,  3.30, -0.05, 0.14, '#ffffff');
+      addStripe(-3.30, -2.30,  3.30, -2.30, 0.12, '#cbd5e1');
+      addStripe(-3.30, -2.30, -3.30, -0.05, 0.14, '#ffffff');
+      addStripe( 3.30, -2.30,  3.30, -0.05, 0.14, '#ffffff');
+      addStripe(-12.0,  3.10, 12.0,  3.10, 0.12, '#facc15');
+
+      addWall(0, -2.45, 25.0, 0.28, 0.48, 0, '左側の縁石壁');
+      addWall(0,  5.60, 25.0, 0.28, 1.15, 0, '対向側の壁');
+
+      if (state.showNeighbors) {
+        state.parkedCars.push(
+          createParkedCar(-6.40, -1.18, Math.PI, 'silverSuv', '前方のSUV'),
+          createParkedCar( 6.40, -1.18, Math.PI, 'whiteMini', '後方のミニバン'),
+          createParkedCar(-9.60,  4.35, 0, 'blueSedan', '対向側の駐車車')
+        );
+      }
+
+      setInitialCarByCenter(5.20, 1.55, Math.PI);
+      setGear('D');
+    }
+
+    state.sidePitch = (state.autoRTilt && state.gear === 'R') ? -0.24 : -0.11;
+    saveHistory();
+    syncSteerUI();
+    updateStatus();
+  }
+
+  // ============================================================================
+  // 車両運動学・衝突判定・車止めストッパー
+  // ============================================================================
+  function carPoseCorners(pose = state.car) {
+    const v = veh(), hw = v.W * 0.5, fx = v.WB + v.fOH, rx = -v.rOH;
+    const P = (x, y) => localToWorld(pose.rx, pose.ry, pose.theta, x, y, 0);
+    return {
+      center: P((fx + rx) * 0.5, 0),
+      FL: P(fx, -hw), FR: P(fx, hw),
+      RL: P(rx, -hw), RR: P(rx, hw),
+      ML: P(v.WB * 0.45, -hw), MR: P(v.WB * 0.45, hw),
+      RC: P(rx, 0),
+      wRL: P(0, -hw + 0.15), wRR: P(0, hw - 0.15)
+    };
+  }
+
+  function obbVerts(cx, cy, w, h, th) {
+    const hw = w * 0.5, hh = h * 0.5;
+    return [
+      localToWorld(cx, cy, th,  hw, -hh, 0),
+      localToWorld(cx, cy, th,  hw,  hh, 0),
+      localToWorld(cx, cy, th, -hw,  hh, 0),
+      localToWorld(cx, cy, th, -hw, -hh, 0)
+    ];
+  }
+
+  function satOverlap(a, b) {
+    for (const poly of [a, b]) {
+      for (let i = 0; i < 4; i++) {
+        const p1 = poly[i], p2 = poly[(i + 1) % 4];
+        const nx = -(p2.y - p1.y), ny = p2.x - p1.x;
+        let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+        for (const p of a) { const d = p.x * nx + p.y * ny; if (d < minA) minA = d; if (d > maxA) maxA = d; }
+        for (const p of b) { const d = p.x * nx + p.y * ny; if (d < minB) minB = d; if (d > maxB) maxB = d; }
+        if (maxA < minB || maxB < minA) return false;
+      }
+    }
+    return true;
+  }
+
+  function ptToObbDist(px, py, o) {
+    const c = Math.cos(o.th), s = Math.sin(o.th);
+    const dx = px - o.x, dy = py - o.y;
+    const lx = Math.max(0, Math.abs(dx * c + dy * s) - o.w * 0.5);
+    const ly = Math.max(0, Math.abs(dx * s - dy * c) - o.h * 0.5);
+    return Math.hypot(lx, ly);
+  }
+
+  function checkCollision(pose) {
+    const v = veh(), c = carPoseCorners(pose);
+    const carPoly = obbVerts(c.center.x, c.center.y, v.L - 0.04, v.W - 0.04, pose.theta);
+    const pts = [
+      { p: c.FL, name: '左フロント角' }, { p: c.FR, name: '右フロント角' },
+      { p: c.RL, name: '左リア角' },     { p: c.RR, name: '右リア角' },
+      { p: c.ML, name: '左側面' },       { p: c.MR, name: '右側面' }
+    ];
+    for (const o of [...state.parkedCars, ...state.solids]) {
+      if (satOverlap(carPoly, obbVerts(o.x, o.y, o.w, o.h, o.th))) {
+        let best = pts[0], bd = Infinity;
+        for (const item of pts) {
+          const d = ptToObbDist(item.p.x, item.p.y, o);
+          if (d < bd) { bd = d; best = item; }
+        }
+        return { part: best.name, target: o.label, wx: best.p.x, wy: best.p.y, gear: state.gear };
+      }
+    }
+    return null;
+  }
+
+  function checkWheelStopper(pose) {
+    if (state.gear !== 'R' || state.spot.parallelMode) return false;
+    const c = carPoseCorners(pose);
+    for (const ws of state.wheelStops) {
+      for (const wp of [c.wRL, c.wRR]) {
+        if (Math.abs(wp.x - ws.x) < 0.36 && wp.y <= ws.y + 0.14 && wp.y >= ws.y - 0.20) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function saveHistory() {
+    state.history.push({ ...state.car, tLen: state.trail.length });
+    if (state.history.length > 100) state.history.shift();
+  }
+
+  function rewind3Sec() {
+    if (!state.history.length) return;
+    const idx = Math.max(0, state.history.length - 31);
+    const snap = state.history[idx];
+    state.history.splice(idx + 1);
+    state.car = { rx: snap.rx, ry: snap.ry, theta: snap.theta, tireDeg: snap.tireDeg };
+    state.trail.length = Math.min(state.trail.length, snap.tLen);
+    state.hitInfo = null;
+    state.onStopper = false;
+    document.getElementById('hitToast').classList.remove('show');
+    syncSteerUI();
+    updateStatus();
+  }
+
+  function stepPhysics(dt) {
+    const targetPitch = (state.autoRTilt && state.gear === 'R') ? -0.24 : -0.11;
+    state.sidePitch += (targetPitch - state.sidePitch) * Math.min(1, dt * 8);
+
+    // キーボード左右ステア
+    if (state.keyL) setTireDeg(state.car.tireDeg - 26 * dt, false);
+    if (state.keyR) setTireDeg(state.car.tireDeg + 26 * dt, false);
+
+    // 微調整ボタン長押し時（0.24秒経過後から毎秒約10°で滑らかに連続変化）
+    if (state.nudgeDir !== 0) {
+      state.nudgeHoldElapsed += dt;
+      if (state.nudgeHoldElapsed > 0.24) {
+        setTireDeg(state.car.tireDeg + state.nudgeDir * 10.0 * dt, false);
+      }
+    }
+
+    const moving = state.holdPedal || state.holdGearBtn || state.holdSpace;
+    if (!moving) return;
+    if (state.hitInfo && state.hitInfo.gear === state.gear) return;
+
+    const v = veh();
+    const spd = (state.slowMode ? 0.85 : 1.65) * (state.gear === 'D' ? 1 : -1);
+    const delta = getSteerRad();
+
+    const steps = 3, sdt = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      const ds = spd * sdt;
+      const dTh = (ds / v.WB) * Math.tan(delta);
+      const mid = state.car.theta + dTh * 0.5;
+      const next = {
+        rx: state.car.rx + ds * Math.cos(mid),
+        ry: state.car.ry + ds * Math.sin(mid),
+        theta: normAngle(state.car.theta + dTh),
+        tireDeg: state.car.tireDeg
+      };
+
+      const hit = checkCollision(next);
+      if (hit) {
+        state.hitInfo = hit;
+        state.holdPedal = state.holdGearBtn = state.holdSpace = false;
+        syncPedalUI();
+        document.getElementById('hitTitle').textContent = `⚠️ ${hit.part}が「${hit.target}」に接触！`;
+        document.getElementById('hitToast').classList.add('show');
+        updateStatus();
+        return;
+      }
+      state.hitInfo = null;
+      document.getElementById('hitToast').classList.remove('show');
+
+      if (checkWheelStopper(next)) {
+        state.onStopper = true;
+        updateStatus();
+        return;
+      }
+      state.onStopper = false;
+      state.car = next;
+
+      state.trailDist += Math.abs(ds);
+      if (state.trailDist >= 0.18) {
+        state.trailDist = 0;
+        const c = carPoseCorners(state.car);
+        const fc = state.car.tireDeg >= 0 ? c.FL : c.FR;
+        state.trail.push({ rx: state.car.rx, ry: state.car.ry, fx: fc.x, fy: fc.y });
+        if (state.trail.length > 220) state.trail.shift();
+      }
+    }
+
+    state.histTimer += dt;
+    if (state.histTimer >= 0.1) {
+      state.histTimer = 0;
+      saveHistory();
+    }
+    updateStatus();
+  }
+
+  function updateStatus() {
+    const c = carPoseCorners();
+    const cos = Math.cos(state.car.theta), sin = Math.sin(state.car.theta);
+    let minL = Infinity, minR = Infinity, minRear = Infinity;
+    let lblL = '左隣', lblR = '右隣';
+
+    for (const o of [...state.parkedCars, ...state.solids]) {
+      const dL = Math.min(ptToObbDist(c.RL.x, c.RL.y, o), ptToObbDist(c.ML.x, c.ML.y, o), ptToObbDist(c.FL.x, c.FL.y, o));
+      const dR = Math.min(ptToObbDist(c.RR.x, c.RR.y, o), ptToObbDist(c.MR.x, c.MR.y, o), ptToObbDist(c.FR.x, c.FR.y, o));
+      const dB = Math.min(ptToObbDist(c.RL.x, c.RL.y, o), ptToObbDist(c.RC.x, c.RC.y, o), ptToObbDist(c.RR.x, c.RR.y, o));
+
+      const dx = o.x - c.center.x, dy = o.y - c.center.y;
+      const fx = dx * cos + dy * sin, ry = dx * sin - dy * cos;
+
+      const shortName = (obj, sideTxt) => {
+        if (obj.isPillar) return `${sideTxt}柱`;
+        if (obj.label.includes('壁') || obj.label.includes('縁石')) return `${sideTxt}壁`;
+        return `${sideTxt}隣`;
+      };
+
+      if ((ry < -0.2 || dL < dR - 0.3) && dL < minL) { minL = dL; lblL = shortName(o, '左'); }
+      if ((ry >  0.2 || dR < dL - 0.3) && dR < minR) { minR = dR; lblR = shortName(o, '右'); }
+      if (fx < -0.8 && Math.abs(ry) < 2.6 && dB < minRear) minRear = dB;
+    }
+
+    let minStopper = Infinity;
+    if (!state.spot.parallelMode) {
+      for (const ws of state.wheelStops) {
+        if (Math.abs(c.wRL.x - ws.x) < 0.7 || Math.abs(c.wRR.x - ws.x) < 0.7) {
+          const dy = Math.min(Math.abs(c.wRL.y - ws.y), Math.abs(c.wRR.y - ws.y));
+          if (dy < minStopper) minStopper = dy;
+        }
+      }
+    }
+
+    const sp = state.spot;
+    const diffDeg = Math.abs(normAngle(state.car.theta - sp.targetTheta)) / DEG;
+    const distCenter = Math.hypot(c.center.x - sp.cx, c.center.y - sp.cy);
+    state.isParallel = distCenter < 4.9 && diffDeg <= 2.5;
+
+    const x0 = sp.cx - sp.w * 0.5 - 0.08, x1 = sp.cx + sp.w * 0.5 + 0.08;
+    const y0 = sp.cy - sp.l * 0.5 - 0.12, y1 = sp.cy + sp.l * 0.5 + 0.18;
+    state.isSuccess = [c.FL, c.FR, c.RL, c.RR].every(p => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) && diffDeg <= 3.0;
+
+    const pBadge = document.getElementById('pBadge');
+    if (state.isSuccess) {
+      pBadge.textContent = '🎉 駐車完了！枠内ぴったり収まりました';
+      pBadge.classList.add('show');
+    } else if (state.isParallel) {
+      pBadge.textContent = '✨ 平行！タイヤを真っ直ぐに戻すタイミング';
+      pBadge.classList.add('show');
+    } else {
+      pBadge.classList.remove('show');
+    }
+
+    const setGap = (id, prefix, dM) => {
+      const el = document.getElementById(id);
+      if (dM < 6.0) {
+        const cm = Math.round(dM * 100);
+        el.textContent = `${prefix}まで ${cm}cm`;
+        el.className = cm < 20 ? 'c-danger' : cm < 50 ? 'c-warn' : state.isParallel ? 'c-good' : 'c-ok';
+      } else {
+        el.textContent = '余裕あり';
+        el.className = 'c-ok';
+      }
+    };
+    setGap('leftGap', lblL, minL);
+    setGap('rightGap', lblR, minR);
+
+    const rEl = document.getElementById('rearGap');
+    if (state.onStopper) {
+      rEl.textContent = '車止め接地（後方余裕あり）';
+      rEl.className = 'c-good';
+    } else if (minStopper < 1.8 && state.isParallel) {
+      const cm = Math.max(0, Math.round((minStopper - 0.12) * 100));
+      rEl.textContent = `車止めまで ${cm}cm`;
+      rEl.className = cm < 25 ? 'c-warn' : 'c-good';
+    } else if (minRear < 8.5) {
+      const cm = Math.round(minRear * 100);
+      rEl.textContent = cm < 150 ? `後方まで ${cm}cm` : `後方 ${(minRear).toFixed(1)}m`;
+      rEl.className = cm < 30 ? 'c-danger' : cm < 75 ? 'c-warn' : 'c-ok';
+    } else {
+      rEl.textContent = '後方クリア';
+      rEl.className = 'c-ok';
+    }
+
+    const bar = document.getElementById('coachBar');
+    const meta = SCENARIO_META[state.scenario] || SCENARIO_META['1R'];
+    if (state.hitInfo) {
+      bar.className = 'coach-bar hit';
+      bar.textContent = `⚠️ ${state.hitInfo.part}が接触！「⏪ 3秒戻す」か逆シフトで切り返そう`;
+    } else if (state.onStopper || state.isSuccess) {
+      bar.className = 'coach-bar good';
+      bar.textContent = '🎉 駐車完了！バックミラーと左右サイドミラーの見え方を覚えましょう';
+    } else if (state.isParallel) {
+      bar.className = 'coach-bar good';
+      bar.textContent = '✨ 駐車枠と平行になりました！「↑ タイヤを真っ直ぐに戻す」を押してそのままバック';
+    } else {
+      bar.className = 'coach-bar';
+      bar.textContent = `${meta.tip}（平行まであと約${Math.round(diffDeg)}°）`;
+    }
+  }
+
+  // ============================================================================
+  // 3D光学鏡像パースペクティブ描画エンジン（Sutherland-Hodgman Near Clip + Painter法）
+  // ============================================================================
+  const NEAR_Z = 0.15;
+
+  function makeMirrorCam(pos, yaw, pitch, fovDeg, w, h) {
+    const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const F = { x: cp * cy, y: cp * sy, z: sp };
+    const R = { x: sy, y: -cy, z: 0 };
+    const U = { x: -cy * sp, y: -sy * sp, z: cp };
+    const focal = (w * 0.5) / Math.tan((fovDeg * 0.5) * DEG);
+    return { pos, F, R, U, focal, w, h, cx: w * 0.5, cy: h * 0.5 };
+  }
+
+  function worldToCam(pt, cam) {
+    const dx = pt.x - cam.pos.x, dy = pt.y - cam.pos.y, dz = pt.z - cam.pos.z;
+    return {
+      x: -(dx * cam.R.x + dy * cam.R.y + dz * cam.R.z),
+      y:  (dx * cam.U.x + dy * cam.U.y + dz * cam.U.z),
+      z:  (dx * cam.F.x + dy * cam.F.y + dz * cam.F.z)
+    };
+  }
+
+  function clipNear(pts) {
+    const out = [], n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i];
+      const aIn = a.z >= NEAR_Z, bIn = b.z >= NEAR_Z;
+      if (bIn) {
+        if (!aIn) {
+          const t = (NEAR_Z - a.z) / (b.z - a.z);
+          out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: NEAR_Z });
+        }
+        out.push(b);
+      } else if (aIn) {
+        const t = (NEAR_Z - a.z) / (b.z - a.z);
+        out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: NEAR_Z });
+      }
+    }
+    return out;
+  }
+
+  function fillPoly3D(ctx, cam, worldPts, fill, stroke = null, lw = 0.8) {
+    const cPts = [];
+    let anyFront = false;
+    for (let i = 0; i < worldPts.length; i++) {
+      const p = worldToCam(worldPts[i], cam);
+      if (p.z >= NEAR_Z) anyFront = true;
+      cPts.push(p);
+    }
+    if (!anyFront) return;
+    const cl = clipNear(cPts);
+    if (cl.length < 3) return;
+
+    ctx.beginPath();
+    for (let i = 0; i < cl.length; i++) {
+      const k = cam.focal / cl[i].z;
+      const sx = cam.cx + cl[i].x * k, sy = cam.cy - cl[i].y * k;
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function strokeLine3D(ctx, cam, pts, color, lw = 2.2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length - 1; i++) {
+      let a = worldToCam(pts[i], cam), b = worldToCam(pts[i + 1], cam);
+      if (a.z < NEAR_Z && b.z < NEAR_Z) continue;
+      if (a.z < NEAR_Z) { const t = (NEAR_Z - a.z) / (b.z - a.z); a = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: NEAR_Z }; }
+      if (b.z < NEAR_Z) { const t = (NEAR_Z - a.z) / (b.z - a.z); b = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: NEAR_Z }; }
+      ctx.moveTo(cam.cx + (a.x * cam.focal) / a.z, cam.cy - (a.y * cam.focal) / a.z);
+      ctx.lineTo(cam.cx + (b.x * cam.focal) / b.z, cam.cy - (b.y * cam.focal) / b.z);
+    }
+    ctx.stroke();
+  }
+
+  function render3DMirror(ctx, cam, kind) {
+    const { w, h } = cam;
+    ctx.clearRect(0, 0, w, h);
+
+    const isGarage = state.scenario.startsWith('4');
+    const hLen = Math.max(0.05, Math.hypot(cam.F.x, cam.F.y));
+    const horizonY = Math.max(0, Math.min(h, cam.cy + (-cam.F.z / hLen) * cam.focal));
+
+    const sky = ctx.createLinearGradient(0, 0, 0, Math.max(6, horizonY));
+    sky.addColorStop(0, isGarage ? '#1e293b' : '#1a365d');
+    sky.addColorStop(1, isGarage ? '#475569' : '#7da8d6');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY + 1);
+
+    const gnd = ctx.createLinearGradient(0, horizonY, 0, h);
+    gnd.addColorStop(0, '#384659');
+    gnd.addColorStop(1, '#1b2434');
+    ctx.fillStyle = gnd;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    for (let g = -12; g <= 12; g += 2) {
+      strokeLine3D(ctx, cam, [{ x: g, y: -12, z: 0 }, { x: g, y: 10, z: 0 }], 'rgba(148,163,184,0.12)', 1);
+      strokeLine3D(ctx, cam, [{ x: -12, y: g, z: 0 }, { x: 12, y: g, z: 0 }], 'rgba(148,163,184,0.12)', 1);
+    }
+
+    const sp = state.spot;
+    fillPoly3D(ctx, cam, [
+      { x: sp.cx - sp.w * 0.5, y: sp.cy - sp.l * 0.5, z: 0 },
+      { x: sp.cx + sp.w * 0.5, y: sp.cy - sp.l * 0.5, z: 0 },
+      { x: sp.cx + sp.w * 0.5, y: sp.cy + sp.l * 0.5, z: 0 },
+      { x: sp.cx - sp.w * 0.5, y: sp.cy + sp.l * 0.5, z: 0 }
+    ], (state.isParallel || state.isSuccess) ? 'rgba(16,185,129,0.28)' : 'rgba(56,189,248,0.14)');
+
+    for (const s of state.stripes) fillPoly3D(ctx, cam, s.pts, s.color);
+    for (const pc of state.parkedCars) fillPoly3D(ctx, cam, pc.shadow, 'rgba(8,12,22,0.65)');
+
+    if (kind === 'rearCam') {
+      const v = veh(), rx = -v.rOH, hw = v.W * 0.5;
+      const P = (fx, ry) => localToWorld(state.car.rx, state.car.ry, state.car.theta, fx, ry, 0.02);
+      strokeLine3D(ctx, cam, [P(rx - 0.2, -hw), P(rx - 2.5, -hw)], '#22c55e', 1.8);
+      strokeLine3D(ctx, cam, [P(rx - 0.2,  hw), P(rx - 2.5,  hw)], '#22c55e', 1.8);
+      strokeLine3D(ctx, cam, [P(rx - 2.0, -hw), P(rx - 2.0,  hw)], '#22c55e', 1.6);
+      strokeLine3D(ctx, cam, [P(rx - 1.0, -hw), P(rx - 1.0,  hw)], '#facc15', 1.8);
+      strokeLine3D(ctx, cam, [P(rx - 0.5, -hw), P(rx - 0.5,  hw)], '#ef4444', 2.2);
+
+      const delta = getSteerRad(), lPts = [], rPts = [];
+      let tx = state.car.rx, ty = state.car.ry, th = state.car.theta;
+      for (let i = 0; i <= 14; i++) {
+        lPts.push(localToWorld(tx, ty, th, rx, -hw, 0.02));
+        rPts.push(localToWorld(tx, ty, th, rx,  hw, 0.02));
+        const dTh = (-0.22 / v.WB) * Math.tan(delta);
+        tx += -0.22 * Math.cos(th + dTh * 0.5);
+        ty += -0.22 * Math.sin(th + dTh * 0.5);
+        th += dTh;
+      }
+      strokeLine3D(ctx, cam, lPts, '#fb923c', 2.6);
+      strokeLine3D(ctx, cam, rPts, '#fb923c', 2.6);
+    }
+
+    const items = [];
+    for (const ws of state.wheelStops) {
+      items.push({ d2: (ws.x - cam.pos.x) ** 2 + (ws.y - cam.pos.y) ** 2 + (ws.zMid - cam.pos.z) ** 2, faces: ws.faces });
+    }
+    for (const s of state.solids) {
+      for (const ch of s.chunks) {
+        items.push({ d2: (ch.x - cam.pos.x) ** 2 + (ch.y - cam.pos.y) ** 2 + (ch.zMid - cam.pos.z) ** 2, faces: ch.faces });
+      }
+    }
+    for (const pc of state.parkedCars) {
+      items.push({ d2: (pc.x - cam.pos.x) ** 2 + (pc.y - cam.pos.y) ** 2 + (pc.zMid - cam.pos.z) ** 2, faces: pc.faces });
+    }
+    items.sort((a, b) => b.d2 - a.d2);
+
+    for (const it of items) {
+      const vis = [];
+      for (const f of it.faces) {
+        if (f.cull) {
+          const vx = cam.pos.x - f.cx, vy = cam.pos.y - f.cy, vz = cam.pos.z - f.cz;
+          if (vx * f.nx + vy * f.ny + vz * f.nz <= 0) continue;
+        }
+        vis.push({ f, fd2: (f.cx - cam.pos.x) ** 2 + (f.cy - cam.pos.y) ** 2 + (f.cz - cam.pos.z) ** 2 });
+      }
+      vis.sort((a, b) => b.fd2 - a.fd2);
+      for (const vFace of vis) fillPoly3D(ctx, cam, vFace.f.pts, vFace.f.color, vFace.f.stroke, 0.8);
+    }
+
+    // サイドミラー内側約20%の自車パールホワイト側面・メッキモール・ドアハンドル・赤テールランプ端
+    if (kind === 'leftSide' || kind === 'rightSide') {
+      const sgn = kind === 'leftSide' ? -1 : 1;
+      const v = veh(), hw = v.W * 0.5, rx = -v.rOH, fx = v.mirrorFx - 0.10;
+      const P = (x, y, z) => localToWorld(state.car.rx, state.car.ry, state.car.theta, x, y, z);
+      const y0 = sgn * (hw - 0.02), y1 = sgn * (hw + 0.02), yR = sgn * (hw - 0.15);
+      fillPoly3D(ctx, cam, [P(fx,y0,0.24), P(rx,y0,0.28), P(rx,y1,0.78), P(fx,y1,0.78)], v.cLow, '#475569');
+      fillPoly3D(ctx, cam, [P(fx,y1,0.78), P(rx,y1,0.78), P(rx,y0,1.14), P(fx,y0,1.14)], v.cTop, '#64748b');
+      fillPoly3D(ctx, cam, [P(fx,y0,1.14), P(rx+0.08,y0,1.14), P(rx+0.20,yR,v.H-0.08), P(fx,yR,v.H-0.08)], '#0f172a', '#e2e8f0');
+      // ウィンドウ下メッキモール＆スライドドアハンドル
+      fillPoly3D(ctx, cam, [P(fx,y1+sgn*0.008,1.12), P(rx+0.06,y1+sgn*0.008,1.12), P(rx+0.06,y1+sgn*0.008,1.15), P(fx,y1+sgn*0.008,1.15)], '#e2e8f0', '#94a3b8');
+      fillPoly3D(ctx, cam, [P(1.15,y1+sgn*0.012,0.93), P(0.72,y1+sgn*0.012,0.93), P(0.72,y1+sgn*0.012,0.98), P(1.15,y1+sgn*0.012,0.98)], '#ffffff', '#475569');
+      fillPoly3D(ctx, cam, [P(rx+0.24,y1+sgn*0.01,0.96), P(rx,y1+sgn*0.01,0.96), P(rx,y0,1.11), P(rx+0.24,y0,1.11)], '#ef4444', '#7f1d1d');
+    } else if (kind === 'room') {
+      ctx.fillStyle = 'rgba(11, 17, 30, 0.72)';
+      ctx.fillRect(0, 0, w * 0.04, h);
+      ctx.fillRect(w * 0.96, 0, w * 0.04, h);
+      ctx.fillRect(w * 0.12, h * 0.87, w * 0.13, h * 0.13);
+      ctx.fillRect(w * 0.75, h * 0.87, w * 0.13, h * 0.13);
+    }
+  }
+
+  // ============================================================================
+  // 2D真上俯瞰ビュー＆空間感覚ガイド描画
+  // ============================================================================
+  function drawApproachGuideArrow(ctx) {
+    const meta = SCENARIO_META[state.scenario];
+    if (!meta) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.30)';
+    ctx.lineWidth = 0.14;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (meta.arrow === 'right') {
+      ctx.beginPath();
+      ctx.moveTo(-2.2, 2.45);
+      ctx.quadraticCurveTo(1.2, 2.55, 2.4, 3.35);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(2.75, 3.55); ctx.lineTo(2.05, 3.55); ctx.lineTo(2.40, 2.95);
+      ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.24)';
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.28)';
+      ctx.setLineDash([0.22, 0.18]);
+      ctx.beginPath();
+      ctx.moveTo(1.5, 2.6);
+      ctx.quadraticCurveTo(0.15, 1.2, 0.0, -1.6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(0.0, -2.05); ctx.lineTo(-0.35, -1.40); ctx.lineTo(0.35, -1.40);
+      ctx.closePath(); ctx.fill();
+    } else if (meta.arrow === 'left') {
+      ctx.beginPath();
+      ctx.moveTo(2.2, 2.45);
+      ctx.quadraticCurveTo(-1.2, 2.55, -2.4, 3.35);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2.75, 3.55); ctx.lineTo(-2.05, 3.55); ctx.lineTo(-2.40, 2.95);
+      ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.24)';
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.28)';
+      ctx.setLineDash([0.22, 0.18]);
+      ctx.beginPath();
+      ctx.moveTo(-1.5, 2.6);
+      ctx.quadraticCurveTo(-0.15, 1.2, 0.0, -1.6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(0.0, -2.05); ctx.lineTo(-0.35, -1.40); ctx.lineTo(0.35, -1.40);
+      ctx.closePath(); ctx.fill();
+    } else if (meta.arrow === 'parallel') {
+      ctx.beginPath();
+      ctx.moveTo(2.5, 1.55);
+      ctx.lineTo(-4.8, 1.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5.3, 1.55); ctx.lineTo(-4.6, 1.90); ctx.lineTo(-4.6, 1.20);
+      ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.24)';
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.28)';
+      ctx.setLineDash([0.22, 0.18]);
+      ctx.beginPath();
+      ctx.moveTo(-3.8, 1.35);
+      ctx.bezierCurveTo(-1.5, 1.2, -1.2, -1.1, 1.2, -1.18);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(1.65, -1.18); ctx.lineTo(1.0, -0.85); ctx.lineTo(1.0, -1.51);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderTop2D(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1221';
+    ctx.fillRect(0, 0, w, h);
+
+    // 3段階ズーム（標準 / 広角 / 近接）
+    const spans = [15.4, 21.0, 11.2];
+    const span = spans[state.zoomIdx] || 15.4;
+    const sc = Math.min(w, h) / span;
+    const fx = state.zoomIdx === 2 ? state.car.rx * 0.65 : state.car.rx * 0.35;
+    const fy = state.zoomIdx === 2 ? state.car.ry * 0.5 - 0.6 : (state.spot.parallelMode ? -0.2 : -0.75);
+
+    ctx.save();
+    ctx.translate(w * 0.5 - fx * sc, h * 0.5 + fy * sc);
+    ctx.scale(sc, -sc);
+
+    ctx.lineWidth = 1 / sc;
+    ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+    for (let g = -15; g <= 15; g++) {
+      ctx.beginPath(); ctx.moveTo(g, -14); ctx.lineTo(g, 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-15, g); ctx.lineTo(15, g); ctx.stroke();
+    }
+
+    if (state.guidesOn) drawApproachGuideArrow(ctx);
+
+    for (const s of state.stripes) {
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      s.pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath(); ctx.fill();
+    }
+
+    const sp = state.spot;
+    const glow = state.isParallel || state.isSuccess;
+    ctx.fillStyle = glow ? 'rgba(16,185,129,0.25)' : 'rgba(56,189,248,0.12)';
+    ctx.fillRect(sp.cx - sp.w * 0.5, sp.cy - sp.l * 0.5, sp.w, sp.l);
+    ctx.strokeStyle = glow ? '#10b981' : '#38bdf8';
+    ctx.lineWidth = glow ? 0.10 : 0.055;
+    ctx.strokeRect(sp.cx - sp.w * 0.5, sp.cy - sp.l * 0.5, sp.w, sp.l);
+
+    for (const ws of state.wheelStops) {
+      ctx.save();
+      ctx.translate(ws.x, ws.y); ctx.rotate(ws.th);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-0.09, -0.30, 0.18, 0.60);
+      ctx.restore();
+    }
+
+    if (state.guidesOn) {
+      if (state.trail.length > 1) {
+        ctx.save();
+        ctx.setLineDash([0.14, 0.12]);
+        ctx.lineWidth = 0.05;
+        ctx.strokeStyle = 'rgba(56,189,248,0.65)';
+        ctx.beginPath(); state.trail.forEach((p, i) => i === 0 ? ctx.moveTo(p.rx, p.ry) : ctx.lineTo(p.rx, p.ry)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(251,146,60,0.65)';
+        ctx.beginPath(); state.trail.forEach((p, i) => i === 0 ? ctx.moveTo(p.fx, p.fy) : ctx.lineTo(p.fx, p.fy)); ctx.stroke();
+        ctx.restore();
+      }
+
+      const v = veh(), delta = getSteerRad(), dir = state.gear === 'D' ? 1 : -1;
+      const ds = 0.22 * dir, rl = [], rr = [], fl = [], fr = [];
+      let tx = state.car.rx, ty = state.car.ry, th = state.car.theta;
+      for (let i = 0; i <= 24; i++) {
+        const c = carPoseCorners({ rx: tx, ry: ty, theta: th });
+        rl.push(dir < 0 ? c.RL : c.wRL); rr.push(dir < 0 ? c.RR : c.wRR);
+        fl.push(c.FL); fr.push(c.FR);
+        const dTh = (ds / v.WB) * Math.tan(delta);
+        tx += ds * Math.cos(th + dTh * 0.5); ty += ds * Math.sin(th + dTh * 0.5); th += dTh;
+      }
+
+      if (Math.abs(state.car.tireDeg) > 2.2) {
+        const outF = state.car.tireDeg < 0 ? fr : fl;
+        const outR = state.car.tireDeg < 0 ? rr : rl;
+        ctx.fillStyle = 'rgba(249,115,22,0.24)';
+        ctx.beginPath();
+        outF.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        for (let i = outR.length - 1; i >= 0; i--) ctx.lineTo(outR[i].x, outR[i].y);
+        ctx.closePath(); ctx.fill();
+      }
+
+      const bL = dir < 0 ? rl : fl, bR = dir < 0 ? rr : fr;
+      ctx.fillStyle = 'rgba(56,189,248,0.18)';
+      ctx.beginPath();
+      bL.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      for (let i = bR.length - 1; i >= 0; i--) ctx.lineTo(bR[i].x, bR[i].y);
+      ctx.closePath(); ctx.fill();
+
+      if (Math.abs(delta) > 0.05) {
+        const R = v.WB / Math.tan(delta);
+        if (Math.abs(R) < 15) {
+          const pv = localToWorld(state.car.rx, state.car.ry, state.car.theta, 0, -R, 0);
+          ctx.save();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 0.045; ctx.setLineDash([0.15, 0.12]);
+          ctx.beginPath(); ctx.moveTo(state.car.rx, state.car.ry); ctx.lineTo(pv.x, pv.y); ctx.stroke();
+          ctx.setLineDash([]); ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(pv.x, pv.y, 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    for (const s of state.solids) {
+      ctx.save();
+      ctx.translate(s.x, s.y); ctx.rotate(s.th);
+      ctx.fillStyle = s.isPillar ? '#1e293b' : '#64748b';
+      ctx.strokeStyle = s.isPillar ? '#facc15' : '#cbd5e1';
+      ctx.lineWidth = s.isPillar ? 0.10 : 0.04;
+      ctx.fillRect(-s.w * 0.5, -s.h * 0.5, s.w, s.h);
+      ctx.strokeRect(-s.w * 0.5, -s.h * 0.5, s.w, s.h);
+      ctx.restore();
+    }
+
+    for (const pc of state.parkedCars) {
+      ctx.save();
+      ctx.translate(pc.x, pc.y); ctx.rotate(pc.th);
+      ctx.fillStyle = pc.st.cTop; ctx.strokeStyle = pc.st.cDark; ctx.lineWidth = 0.045;
+      ctx.fillRect(-pc.w * 0.5, -pc.h * 0.5, pc.w, pc.h);
+      ctx.strokeRect(-pc.w * 0.5, -pc.h * 0.5, pc.w, pc.h);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-pc.w * 0.36, -pc.h * 0.38, pc.w * 0.64, pc.h * 0.76);
+      ctx.restore();
+    }
+
+    // 自車（前輪ステア連動・ヘッドライト・ブレーキ＆R連動ホワイトバックランプ）
+    const v = veh(), hw = v.W * 0.5, rx = -v.rOH, delta = getSteerRad();
+    ctx.save();
+    ctx.translate(state.car.rx, state.car.ry); ctx.rotate(state.car.theta);
+    const drawWheel = (wx, wy, a) => {
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(a);
+      ctx.fillStyle = '#090d16'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 0.04;
+      ctx.fillRect(-0.34, -0.13, 0.68, 0.26); ctx.strokeRect(-0.34, -0.13, 0.68, 0.26);
+      ctx.restore();
+    };
+    drawWheel(0, hw - 0.1, 0); drawWheel(0, -hw + 0.1, 0);
+    drawWheel(v.WB, hw - 0.1, delta); drawWheel(v.WB, -hw + 0.1, delta);
+
+    ctx.fillStyle = v.cTop;
+    ctx.strokeStyle = state.isParallel ? '#34d399' : '#ffffff';
+    ctx.lineWidth = state.isParallel ? 0.07 : 0.045;
+    ctx.fillRect(rx, -hw, v.L, v.W);
+    ctx.strokeRect(rx, -hw, v.L, v.W);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(rx + 0.32, -hw + 0.15, v.L - 1.32, v.W - 0.30);
+
+    // フロントLEDヘッドライト
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(rx + v.L - 0.08, -hw + 0.14, 0.06, v.W - 0.28);
+
+    // リアブレーキランプ＆R時ホワイトバックランプ
+    const moving = state.holdPedal || state.holdGearBtn || state.holdSpace;
+    ctx.fillStyle = moving ? '#dc2626' : '#ff2a4b';
+    ctx.fillRect(rx + 0.02, -hw + 0.10, 0.08, v.W - 0.20);
+    if (state.gear === 'R') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rx + 0.015, -hw + 0.38, 0.08, 0.28);
+      ctx.fillRect(rx + 0.015,  hw - 0.66, 0.08, 0.28);
+    }
+    ctx.restore();
+
+    if (state.hitInfo) {
+      ctx.fillStyle = 'rgba(244,63,94,0.5)'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 0.06;
+      ctx.beginPath(); ctx.arc(state.hitInfo.wx, state.hitInfo.wy, 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // 高精度ステアリングUI（0.5°分解能・カスタムスライダー・微調整ボタン・即時直進ボタン）
+  // ============================================================================
+  function setTireDeg(deg, quantizeHalf = true, centerDetent = false) {
+    const maxD = veh().maxTireDeg;
+    let clamped = Math.max(-maxD, Math.min(maxD, deg));
+    if (centerDetent && Math.abs(clamped) <= 0.6) {
+      clamped = 0;
+    } else if (quantizeHalf) {
+      clamped = Math.round(clamped * 2) / 2;
+    }
+    state.car.tireDeg = clamped;
+    syncSteerUI();
+  }
+
+  function syncSteerUI() {
+    const maxD = veh().maxTireDeg;
+    const tDeg = state.car.tireDeg;
+    const wDeg = getWheelDeg(tDeg);
+    const isZero = Math.abs(tDeg) < 0.25;
+
+    // 1. 数値＆ミニ車軸アイコン
+    document.getElementById('wheelSvg').style.transform = `rotate(${wDeg}deg)`;
+    const turns = (Math.abs(wDeg) / 360).toFixed(1);
+    const absTxt = Math.abs(tDeg).toFixed(1);
+    const el = document.getElementById('steerTxt');
+    if (isZero) {
+      el.textContent = '直進 0.0回転 (0.0°)';
+      el.style.color = '#34d399';
+    } else {
+      const dirTxt = tDeg < 0 ? '左' : '右';
+      el.textContent = `${dirTxt} ${turns}回転 (${dirTxt}${absTxt}°)`;
+      el.style.color = '#38bdf8';
+    }
+    document.getElementById('mwL').setAttribute('transform', `translate(8,13) rotate(${tDeg})`);
+    document.getElementById('mwR').setAttribute('transform', `translate(28,13) rotate(${tDeg})`);
+
+    // 2. 大型カスタムスライダー位置＆カラーバー更新
+    const ratio = (tDeg / maxD); // -1.0 〜 +1.0
+    const pct = 50 + ratio * 50; // 0% 〜 100%
+    const sliderPad = document.getElementById('customSliderPad');
+    const railWrap = document.getElementById('sliderRailWrap');
+    const thumb = document.getElementById('sliderThumb');
+    const fill = document.getElementById('sliderFill');
+
+    sliderPad.setAttribute('aria-valuenow', tDeg.toFixed(1));
+    const padW = sliderPad.clientWidth;
+    const railW = railWrap.clientWidth;
+    if (padW > 0 && railW > 0) {
+      const railLeft = railWrap.offsetLeft;
+      const thumbX = railLeft + (pct / 100) * railW;
+      thumb.style.left = `${thumbX}px`;
+    } else {
+      thumb.style.left = `${pct}%`;
+    }
+    thumb.classList.toggle('at-zero', isZero);
+
+    if (isZero) {
+      fill.style.left = '50%';
+      fill.style.width = '0%';
+    } else if (ratio < 0) {
+      fill.style.left = `${pct}%`;
+      fill.style.width = `${50 - pct}%`;
+    } else {
+      fill.style.left = '50%';
+      fill.style.width = `${pct - 50}%`;
+    }
+
+    // 3. 大型「タイヤを真っ直ぐに戻す」ボタンの状態連動表示
+    const sBtn = document.getElementById('straightBtn');
+    const sMain = document.getElementById('straightMainTxt');
+    const sSub = document.getElementById('straightSubTxt');
+    if (isZero) {
+      sBtn.classList.add('is-zero');
+      sMain.textContent = '✓ タイヤ直進中 (0°)';
+      sSub.textContent = '現在タイヤは真っ直ぐです';
+    } else {
+      sBtn.classList.remove('is-zero');
+      sMain.textContent = '↑ タイヤを真っ直ぐに戻す (0°)';
+      sSub.textContent = `タップで即直進へ（現在 ${tDeg < 0 ? '左' : '右'}${absTxt}°）`;
+    }
+  }
+
+  // カスタムPointer Eventsスライダー（高さ58px全域タッチ対応・マルチタッチキャプチャ）
+  const customSliderPad = document.getElementById('customSliderPad');
+  const sliderRailWrap = document.getElementById('sliderRailWrap');
+  let sliderPointerId = null;
+
+  function updateSliderFromClientX(clientX) {
+    const r = sliderRailWrap.getBoundingClientRect();
+    if (r.width < 10) return;
+    const norm = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); // 0..1
+    const rawDeg = (norm * 2 - 1) * veh().maxTireDeg;
+    setTireDeg(rawDeg, true, true);
+  }
+
+  customSliderPad.addEventListener('pointerdown', (e) => {
+    sliderPointerId = e.pointerId;
+    customSliderPad.classList.add('dragging');
+    try { customSliderPad.setPointerCapture(e.pointerId); } catch (_) {}
+    updateSliderFromClientX(e.clientX);
+    if (e.cancelable) e.preventDefault();
+  });
+  customSliderPad.addEventListener('pointermove', (e) => {
+    if (sliderPointerId !== e.pointerId) return;
+    updateSliderFromClientX(e.clientX);
+    if (e.cancelable) e.preventDefault();
+  });
+  const endSliderDrag = (e) => {
+    if (sliderPointerId !== null && e.pointerId === sliderPointerId) {
+      sliderPointerId = null;
+      customSliderPad.classList.remove('dragging');
+    }
+  };
+  customSliderPad.addEventListener('pointerup', endSliderDrag);
+  customSliderPad.addEventListener('pointercancel', endSliderDrag);
+
+  // ±1.5° 微調整ボタン（pointerdownで即1.5°変化、押しっぱなしでゆっくり連続微調整）
+  function bindNudgeButton(btn, dir) {
+    let activeId = null;
+    const start = (e) => {
+      if (e.cancelable) e.preventDefault();
+      activeId = e.pointerId;
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      btn.classList.add('holding');
+      setTireDeg(state.car.tireDeg + dir * 1.5, true, false);
+      state.nudgeDir = dir;
+      state.nudgeHoldElapsed = 0;
+    };
+    const stop = (e) => {
+      if (activeId !== null && e.pointerId !== undefined && e.pointerId !== activeId) return;
+      activeId = null;
+      btn.classList.remove('holding');
+      if (state.nudgeDir === dir) {
+        state.nudgeDir = 0;
+        state.nudgeHoldElapsed = 0;
+        setTireDeg(state.car.tireDeg, true, false);
+      }
+    };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointercancel', stop);
+    btn.addEventListener('lostpointercapture', stop);
+  }
+  bindNudgeButton(document.getElementById('nudgeLeftBtn'), -1);
+  bindNudgeButton(document.getElementById('nudgeRightBtn'), 1);
+
+  // 大型「タイヤを真っ直ぐに戻す」ボタン：pointerdownで遅延ゼロ即0°
+  const straightBtn = document.getElementById('straightBtn');
+  straightBtn.addEventListener('pointerdown', (e) => {
+    if (e.cancelable) e.preventDefault();
+    state.nudgeDir = 0;
+    setTireDeg(0, true, false);
+  });
+  straightBtn.addEventListener('click', () => setTireDeg(0, true, false));
+
+  // ステアリングホイール回転ドラッグ
+  const wheelPad = document.getElementById('wheelPad');
+  let wheelPointerId = null, lastWheelAng = 0;
+  const calcWheelAng = (cx, cy, x, y) => Math.atan2(y - cy, x - cx) / DEG;
+  wheelPad.addEventListener('pointerdown', (e) => {
+    wheelPointerId = e.pointerId;
+    try { wheelPad.setPointerCapture(e.pointerId); } catch (_) {}
+    const r = wheelPad.getBoundingClientRect();
+    lastWheelAng = calcWheelAng(r.left + r.width * 0.5, r.top + r.height * 0.5, e.clientX, e.clientY);
+    if (e.cancelable) e.preventDefault();
+  });
+  wheelPad.addEventListener('pointermove', (e) => {
+    if (wheelPointerId !== e.pointerId) return;
+    const r = wheelPad.getBoundingClientRect();
+    const cur = calcWheelAng(r.left + r.width * 0.5, r.top + r.height * 0.5, e.clientX, e.clientY);
+    let diff = cur - lastWheelAng;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    lastWheelAng = cur;
+    const tireDelta = (diff / MAX_WHEEL_TURN_DEG) * veh().maxTireDeg;
+    setTireDeg(state.car.tireDeg + tireDelta, true, false);
+    if (e.cancelable) e.preventDefault();
+  });
+  wheelPad.addEventListener('pointerup', () => { wheelPointerId = null; });
+  wheelPad.addEventListener('pointercancel', () => { wheelPointerId = null; });
+
+  // ============================================================================
+  // ドライブ操作・ヘッダーボタン・全画面モード制御
+  // ============================================================================
+  function setGear(g) {
+    state.gear = g;
+    if (g === 'D') state.onStopper = false;
+    document.getElementById('btnD').className = g === 'D' ? 'gear-btn on-d' : 'gear-btn';
+    document.getElementById('btnR').className = g === 'R' ? 'gear-btn on-r' : 'gear-btn';
+    const gt = document.getElementById('gearTxt');
+    gt.textContent = g === 'D' ? '現在: D (前進)' : '現在: R (後退)';
+    gt.style.color = g === 'D' ? '#38bdf8' : '#fb923c';
+    const cp = document.getElementById('creepPedal');
+    cp.classList.toggle('mode-d', g === 'D');
+    document.getElementById('pedalMain').textContent = g === 'D' ? '▲ 押している間 前進' : '▼ 押している間 バック';
+    if (state.hitInfo && state.hitInfo.gear !== g) {
+      document.getElementById('hitToast').classList.remove('show');
+    }
+    updateStatus();
+  }
+
+  function syncPedalUI() {
+    const on = state.holdPedal || state.holdGearBtn || state.holdSpace;
+    document.getElementById('creepPedal').classList.toggle('pressed', on);
+  }
+
+  function bindHoldButton(el, onDown, onUp) {
+    let pId = null;
+    const start = (e) => {
+      if (e.cancelable) e.preventDefault();
+      pId = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      onDown();
+      syncPedalUI();
+    };
+    const end = (e) => {
+      if (pId !== null && e.pointerId !== undefined && e.pointerId !== pId) return;
+      pId = null;
+      onUp();
+      syncPedalUI();
+    };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+
+  bindHoldButton(
+    document.getElementById('creepPedal'),
+    () => { state.holdPedal = true; },
+    () => { state.holdPedal = false; }
+  );
+  bindHoldButton(
+    document.getElementById('btnD'),
+    () => { setGear('D'); state.holdGearBtn = true; },
+    () => { state.holdGearBtn = false; }
+  );
+  bindHoldButton(
+    document.getElementById('btnR'),
+    () => { setGear('R'); state.holdGearBtn = true; },
+    () => { state.holdGearBtn = false; }
+  );
+
+  document.getElementById('spdSlow').addEventListener('click', () => {
+    state.slowMode = true;
+    document.getElementById('spdSlow').className = 'spd-btn on';
+    document.getElementById('spdNorm').className = 'spd-btn';
+  });
+  document.getElementById('spdNorm').addEventListener('click', () => {
+    state.slowMode = false;
+    document.getElementById('spdNorm').className = 'spd-btn on';
+    document.getElementById('spdSlow').className = 'spd-btn';
+  });
+
+  document.getElementById('rewindBtn').addEventListener('click', rewind3Sec);
+  document.getElementById('hitRewindBtn').addEventListener('click', rewind3Sec);
+  document.getElementById('hitFlipBtn').addEventListener('click', () => {
+    setGear(state.gear === 'R' ? 'D' : 'R');
+    document.getElementById('hitToast').classList.remove('show');
+  });
+
+  document.getElementById('scenarioSelect').addEventListener('change', (e) => {
+    state.scenario = e.target.value || '1R';
+    initScenario();
+  });
+  document.getElementById('vehicleBtn').addEventListener('click', (e) => {
+    state.vehKey = state.vehKey === 'elgrand' ? 'compact' : 'elgrand';
+    e.currentTarget.textContent = veh().label;
+    setTireDeg(state.car.tireDeg, true, false);
+    updateStatus();
+  });
+  document.getElementById('ratioBtn').addEventListener('click', (e) => {
+    state.ratioTop = !state.ratioTop;
+    document.getElementById('centerStage').classList.toggle('ratio-top', state.ratioTop);
+    e.currentTarget.textContent = state.ratioTop ? '比率:俯瞰大' : '比率:ミラー大';
+  });
+  document.getElementById('rTiltBtn').addEventListener('click', (e) => {
+    state.autoRTilt = !state.autoRTilt;
+    e.currentTarget.textContent = state.autoRTilt ? 'R連動下向き:ON' : 'R連動下向き:OFF';
+    e.currentTarget.className = state.autoRTilt ? 'hdr-btn emerald-on' : 'hdr-btn';
+  });
+  document.getElementById('neighborsBtn').addEventListener('click', (e) => {
+    state.showNeighbors = !state.showNeighbors;
+    e.currentTarget.textContent = state.showNeighbors ? '周囲車:あり' : '周囲車:なし';
+    e.currentTarget.className = state.showNeighbors ? 'hdr-btn amber-on' : 'hdr-btn';
+    initScenario();
+  });
+  document.getElementById('guideBtn').addEventListener('click', (e) => {
+    state.guidesOn = !state.guidesOn;
+    e.currentTarget.textContent = state.guidesOn ? 'ガイド:ON' : 'ガイド:OFF';
+    e.currentTarget.className = state.guidesOn ? 'hdr-btn cyan-on' : 'hdr-btn';
+  });
+  document.getElementById('resetBtn').addEventListener('click', initScenario);
+
+  // 全画面切替ボタン（Fullscreen API対応端末は即時切替、iPhone Safariブラウザ表示時はホーム画面追加案内を表示）
+  const fsBtn = document.getElementById('fsBtn');
+  const fsModal = document.getElementById('fsModal');
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  function syncFsBtnLabel() {
+    const fsElem = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsElem) {
+      fsBtn.textContent = '⛶ 全画面解除';
+    } else if (isStandalone()) {
+      fsBtn.textContent = '✓ アプリ全画面中';
+    } else {
+      fsBtn.textContent = '⛶ 全画面';
+    }
+  }
+  document.addEventListener('fullscreenchange', syncFsBtnLabel);
+  document.addEventListener('webkitfullscreenchange', syncFsBtnLabel);
+  syncFsBtnLabel();
+
+  fsBtn.addEventListener('click', async () => {
+    const docEl = document.documentElement;
+    const fsElem = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsElem) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) {}
+      return;
+    }
+    const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (reqFs) {
+      try {
+        await reqFs.call(docEl);
+        return;
+      } catch (_) {}
+    }
+    if (!isStandalone()) {
+      fsModal.classList.add('show');
+    }
+  });
+  document.getElementById('fsModalCloseBtn').addEventListener('click', () => fsModal.classList.remove('show'));
+  fsModal.addEventListener('click', (e) => {
+    if (e.target === fsModal) fsModal.classList.remove('show');
+  });
+
+  document.getElementById('camBtn').addEventListener('click', (e) => {
+    state.rearCamMode = !state.rearCamMode;
+    document.getElementById('rearTitle').textContent = state.rearCamMode ? 'バックカメラ（予想進路線付）' : 'バックミラー（ルームミラー実景）';
+    document.getElementById('rearDot').style.background = state.rearCamMode ? '#fbbf24' : '#38bdf8';
+    e.currentTarget.textContent = state.rearCamMode ? '🪞 ミラーに戻す' : '📷 カメラ切替';
+  });
+
+  document.getElementById('zoomBtn').addEventListener('click', (e) => {
+    state.zoomIdx = (state.zoomIdx + 1) % 3;
+    const labels = ['🔍 標準', '🔍 広角', '🔍 近接'];
+    e.currentTarget.textContent = labels[state.zoomIdx];
+  });
+
+  window.addEventListener('resize', () => syncSteerUI());
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft') { state.keyL = true; e.preventDefault(); }
+    if (e.code === 'ArrowRight') { state.keyR = true; e.preventDefault(); }
+    if (e.code === 'Space') { state.holdSpace = true; syncPedalUI(); e.preventDefault(); }
+    if (e.code === 'ArrowUp' || e.key === 'd' || e.key === 'D') setGear('D');
+    if (e.code === 'ArrowDown' || e.key === 'r' || e.key === 'R') setGear('R');
+    if (e.key === '0' || e.code === 'Enter') setTireDeg(0, true, false);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft') state.keyL = false;
+    if (e.code === 'ArrowRight') state.keyR = false;
+    if (e.code === 'Space') { state.holdSpace = false; syncPedalUI(); }
+  });
+
+  // ============================================================================
+  // 4画面Canvasサイズ同期＆メインアニメーションループ
+  // ============================================================================
+  function syncCanvas(canvas, ctx, host) {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (w < 4 || h < 4) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw; canvas.height = ph;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
+
+  const cRear = document.getElementById('rearCanvas'), xRear = cRear.getContext('2d'), hRear = document.getElementById('rearHost');
+  const cLeft = document.getElementById('leftCanvas'), xLeft = cLeft.getContext('2d'), hLeft = document.getElementById('leftHost');
+  const cRight = document.getElementById('rightCanvas'), xRight = cRight.getContext('2d'), hRight = document.getElementById('rightHost');
+  const cTop = document.getElementById('topCanvas'), xTop = cTop.getContext('2d'), hTop = document.getElementById('topHost');
+
+  let prevT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - prevT) / 1000));
+    prevT = now;
+
+    try { stepPhysics(dt); } catch (_) {}
+
+    const v = veh(), th = state.car.theta;
+
+    // 1. バックミラー / バックカメラ
+    try {
+      const sz = syncCanvas(cRear, xRear, hRear);
+      if (sz) {
+        if (!state.rearCamMode) {
+          const pos = localToWorld(state.car.rx, state.car.ry, th, v.roomPos.fx, 0, v.roomPos.z);
+          render3DMirror(xRear, makeMirrorCam(pos, th + Math.PI, -0.09, 50, sz.w, sz.h), 'room');
+        } else {
+          const pos = localToWorld(state.car.rx, state.car.ry, th, -v.rOH + 0.03, 0, 1.05);
+          render3DMirror(xRear, makeMirrorCam(pos, th + Math.PI, -0.34, 92, sz.w, sz.h), 'rearCam');
+        }
+      }
+    } catch (_) {}
+
+    // 2. 左サイドミラー
+    try {
+      const sz = syncCanvas(cLeft, xLeft, hLeft);
+      if (sz) {
+        const pos = localToWorld(state.car.rx, state.car.ry, th, v.mirrorFx, -v.mirrorRy, v.mirrorZ);
+        render3DMirror(xLeft, makeMirrorCam(pos, th + Math.PI + 0.16, state.sidePitch, 44, sz.w, sz.h), 'leftSide');
+      }
+    } catch (_) {}
+
+    // 3. 右サイドミラー
+    try {
+      const sz = syncCanvas(cRight, xRight, hRight);
+      if (sz) {
+        const pos = localToWorld(state.car.rx, state.car.ry, th, v.mirrorFx, v.mirrorRy, v.mirrorZ);
+        render3DMirror(xRight, makeMirrorCam(pos, th + Math.PI - 0.16, state.sidePitch, 44, sz.w, sz.h), 'rightSide');
+      }
+    } catch (_) {}
+
+    // 4. 2D俯瞰ビュー
+    try {
+      const sz = syncCanvas(cTop, xTop, hTop);
+      if (sz) renderTop2D(xTop, sz.w, sz.h);
+    } catch (_) {}
+
+    requestAnimationFrame(loop);
+  }
+
+  initScenario();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
